@@ -93,8 +93,8 @@ Comments and messages have a hidden "honeypot" field and a short per-browser coo
 
 ## Push notifications (owner only)
 
-New chat messages and calendar reminders (8 AM Malaysia time: today's RC plane
-task, tests today and tomorrow, your own events; plus 2 hours before each test)
+New chat messages and calendar reminders (8 AM Malaysia time: tests and exams today
+and tomorrow, your own events; plus 2 hours before each test or exam)
 are sent by Netlify Functions in `netlify/functions/`. On iPad / iPhone they only
 work in the Home Screen app. Turn them on with the **Notifications** button in
 the Inbox (or **Reminders** on the Calendar).

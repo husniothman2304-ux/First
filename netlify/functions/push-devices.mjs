@@ -24,7 +24,7 @@ export default handle(async (req) => {
   if (body.action === 'test') {
     const r = await sendToOwner({
       title: '🔔 Notifications are on',
-      body: 'You will get new chat messages, the 8 AM RC plane task, and test reminders.',
+      body: 'You will get new chat messages, and test and exam reminders.',
       url: '#/calendar', tag: 'test',
     });
     return json(200, r);

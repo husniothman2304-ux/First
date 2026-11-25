@@ -215,7 +215,7 @@ export function mountCalendar(el, { events, owner, focus = '' }) {
         <div class="cal-dow" aria-hidden="true">${['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<span>${d}</span>`).join('')}</div>
         <div class="cal-grid">${monthGrid(month, all, selected)}</div>
         <div class="cal-legend">
-          ${['test', 'build', 'holiday', 'break', 'revision', 'exam', 'personal'].map((t) => `<span class="${TYPES[t].cls}"><i></i>${TYPES[t].label}</span>`).join('')}
+          ${['test', 'holiday', 'break', 'revision', 'exam', 'personal'].map((t) => `<span class="${TYPES[t].cls}"><i></i>${TYPES[t].label}</span>`).join('')}
         </div>
       </section>
       <section class="cal-day glass">

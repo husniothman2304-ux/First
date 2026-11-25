@@ -1,5 +1,5 @@
 // Runs every hour. At 8 AM Malaysia time it sends today's calendar reminders
-// (RC plane day, tests today/tomorrow, my own events); 2 hours before a timed
+// (tests and exams today/tomorrow, my own events); 2 hours before a timed
 // test it sends a heads-up. Calendar data comes from the site's own
 // calendar-data.js plus the events I add on the site (Firestore).
 import { CAL_EVENTS } from '../../assets/js/calendar-data.js';

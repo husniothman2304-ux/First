@@ -1,5 +1,5 @@
 // Works out which calendar reminders to send at a given hour (Malaysia time).
-//   08:00  today's RC plane day, tests today and tomorrow, my own events today
+//   08:00  tests/exams today and tomorrow, my own events today
 //   2 h before each timed test   "Test in 2 hours"
 // Pure function, so it can be tested without Firebase.
 
