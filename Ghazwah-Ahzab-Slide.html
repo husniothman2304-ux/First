@@ -2,7 +2,7 @@
 <html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ghazwah Ahzab — Taklimat Operasi</title>
 <style>@font-face {
-  font-family: 'Black Ops One';
+  font-family: 'Cinzel';
   font-style: normal;
   font-weight: 400;
   font-display: swap;
@@ -108,13 +108,13 @@ html,body{margin:0;height:100%;background:#0e130c;overflow:hidden;font-family:"B
 /* ---------- HUD ---------- */
 #hud{position:absolute;left:0;right:0;top:0;height:78px;display:flex;align-items:center;gap:22px;padding:0 34px;
   background:linear-gradient(rgba(14,19,12,.92),rgba(14,19,12,.55));border-bottom:1px solid rgba(201,185,139,.22);z-index:20}
-#hud .brand{font-family:"Black Ops One";font-size:24px;letter-spacing:.06em;color:var(--khaki);white-space:nowrap}
+#hud .brand{font-family:"Cinzel";font-size:24px;letter-spacing:.06em;color:var(--khaki);white-space:nowrap}
 #hud .brand small{font-family:"Barlow Condensed";font-size:17px;color:var(--muted);letter-spacing:.2em;margin-left:10px}
 #crumbs{display:flex;gap:8px;margin-left:auto;margin-right:auto}
 .crumb{font-family:"Barlow Condensed";font-weight:600;font-size:18px;letter-spacing:.06em;color:var(--muted);
   border:1px solid rgba(201,185,139,.28);padding:6px 12px 5px;border-radius:3px;cursor:pointer;background:rgba(255,255,255,.02);
   display:flex;align-items:center;gap:7px;transition:.25s}
-.crumb b{font-family:"Black Ops One";font-weight:400;color:var(--khaki)}
+.crumb b{font-family:"Cinzel";font-weight:400;color:var(--khaki)}
 .crumb:hover{border-color:var(--khaki);color:var(--sand)}
 .crumb.cur{background:var(--amber);border-color:var(--amber);color:#1b1a12}
 .crumb.cur b{color:#1b1a12}
@@ -139,7 +139,7 @@ html,body{margin:0;height:100%;background:#0e130c;overflow:hidden;font-family:"B
 .slide.active{opacity:1;visibility:visible;transition:opacity .5s}
 .tag{font-family:"Barlow Condensed";font-weight:700;font-size:21px;letter-spacing:.32em;color:var(--amber);text-transform:uppercase;display:flex;align-items:center;gap:14px}
 .tag::before{content:"";width:34px;height:3px;background:var(--amber)}
-h2{font-family:"Black Ops One";font-weight:400;font-size:58px;line-height:1.05;margin:8px 0 22px;color:var(--sand);letter-spacing:.01em}
+h2{font-family:"Cinzel";font-weight:400;font-size:58px;line-height:1.05;margin:8px 0 22px;color:var(--sand);letter-spacing:.01em}
 h2 .ar{font-family:"Amiri";font-size:.8em;color:var(--khaki);margin-left:16px}
 h3{font-family:"Barlow Condensed";font-weight:700;font-size:32px;letter-spacing:.04em;margin:0 0 10px;color:var(--khaki);text-transform:uppercase}
 p,li{font-size:29px;line-height:1.38}
@@ -181,7 +181,7 @@ ul.ops li::before{content:"";position:absolute;left:6px;top:.5em;width:14px;heig
 ol.steplist{list-style:none;counter-reset:s;padding:0;margin:0}
 ol.steplist li{counter-increment:s;position:relative;padding:10px 12px 10px 62px;margin:0 0 8px;border-radius:5px;font-size:25px;line-height:1.32}
 ol.steplist li::before{content:counter(s);position:absolute;left:12px;top:10px;width:36px;height:36px;border-radius:50%;
-  background:var(--panel2);border:2px solid var(--khaki);font-family:"Black Ops One";font-size:19px;display:flex;align-items:center;justify-content:center;color:var(--khaki)}
+  background:var(--panel2);border:2px solid var(--khaki);font-family:"Cinzel";font-size:19px;display:flex;align-items:center;justify-content:center;color:var(--khaki)}
 ol.steplist li.now{background:rgba(224,161,58,.12);outline:1px solid rgba(224,161,58,.5)}
 ol.steplist li.now::before{background:var(--amber);color:#111;border-color:var(--amber)}
 
@@ -272,7 +272,7 @@ svg .u-f path{stroke:#14365c;fill:none}
 svg .u-h > path:first-child{fill:#f0a196;stroke:#6c1a12}
 svg .u-h path{stroke:#6c1a12;fill:none}
 svg .u-n path{fill:#f3d08a;stroke:#6b4a06}
-svg .u-n .uq{font-family:"Black Ops One";font-size:22px;text-anchor:middle;fill:#6b4a06}
+svg .u-n .uq{font-family:"Cinzel";font-size:22px;text-anchor:middle;fill:#6b4a06}
 svg .unit .ul{font-family:"Barlow Condensed";font-weight:700;font-size:21px;text-anchor:middle;fill:#1b1a12;paint-order:stroke;stroke:#f4eedd;stroke-width:5px;letter-spacing:.04em}
 svg .unit .us{font-family:"Barlow Condensed";font-weight:600;font-size:18px;text-anchor:middle;fill:#5a2a10;paint-order:stroke;stroke:#f4eedd;stroke-width:5px}
 svg .u-f .us{fill:#14365c}
@@ -281,7 +281,7 @@ svg .callout text{font-family:"Barlow Condensed";font-weight:700;font-size:22px;
 svg .callout.red rect{stroke:#c4473a}
 svg .callout.blue rect{stroke:#4c8fd0}
 svg .callout.green rect{stroke:#7fb069}
-svg .big-num text{font-family:"Black Ops One";font-size:64px;fill:#b5352b;text-anchor:middle;paint-order:stroke;stroke:#f4eedd;stroke-width:8px}
+svg .big-num text{font-family:"Cinzel";font-size:64px;fill:#b5352b;text-anchor:middle;paint-order:stroke;stroke:#f4eedd;stroke-width:8px}
 svg .glowG{fill:rgba(127,176,105,.35);stroke:#3d7a2a;stroke-width:6}
 svg .glowR{fill:url(#hatchRed);stroke:#b5352b;stroke-width:5;stroke-dasharray:14 8}
 svg .paritHot{fill:none;stroke:#e0a13a;stroke-width:14;stroke-linecap:round}
@@ -298,16 +298,16 @@ svg .hand{fill:#7fb069;stroke:#1d3d12;stroke-width:3}
 /* ---------- cover ---------- */
 #cover{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 #cover .ar{font-family:"Amiri";font-size:112px;color:var(--khaki);line-height:1.1;direction:rtl}
-#cover h1{font-family:"Black Ops One";font-weight:400;font-size:150px;line-height:.95;margin:6px 0 4px;letter-spacing:.02em;color:var(--sand);
+#cover h1{font-family:"Cinzel";font-weight:400;font-size:150px;line-height:.95;margin:6px 0 4px;letter-spacing:.02em;color:var(--sand);
   text-shadow:0 4px 0 rgba(0,0,0,.35)}
 #cover .sub{font-family:"Barlow Condensed";font-weight:600;font-size:36px;letter-spacing:.32em;color:var(--amber);text-transform:uppercase}
 #cover .meta{display:flex;gap:26px;margin-top:44px}
 #cover .meta div{border:1px solid rgba(201,185,139,.4);padding:14px 26px;border-radius:4px;font-family:"Barlow Condensed";font-size:26px;letter-spacing:.08em;color:var(--sand);background:rgba(20,26,17,.6)}
-#cover .meta b{display:block;font-family:"Black Ops One";font-weight:400;font-size:40px;color:var(--khaki)}
+#cover .meta b{display:block;font-family:"Cinzel";font-weight:400;font-size:40px;color:var(--khaki)}
 #cover .go{margin-top:46px}
-.bigbtn{font-family:"Black Ops One";font-size:30px;letter-spacing:.06em;background:var(--amber);color:#1b1a12;border:0;padding:16px 36px;border-radius:4px;cursor:pointer;box-shadow:0 6px 0 #8a5d14}
+.bigbtn{font-family:"Cinzel";font-size:30px;letter-spacing:.06em;background:var(--amber);color:#1b1a12;border:0;padding:16px 36px;border-radius:4px;cursor:pointer;box-shadow:0 6px 0 #8a5d14}
 .bigbtn:hover{filter:brightness(1.1)}
-.stamp{position:absolute;font-family:"Black Ops One";color:rgba(196,71,58,.75);border:5px solid rgba(196,71,58,.75);padding:6px 18px;font-size:34px;transform:rotate(-12deg);letter-spacing:.08em;border-radius:6px}
+.stamp{position:absolute;font-family:"Cinzel";color:rgba(196,71,58,.75);border:5px solid rgba(196,71,58,.75);padding:6px 18px;font-size:34px;transform:rotate(-12deg);letter-spacing:.08em;border-radius:6px}
 
 /* ---------- hub (mindmap) ---------- */
 #hub{padding:0}
@@ -316,13 +316,13 @@ svg .hand{fill:#7fb069;stroke:#1d3d12;stroke-width:3}
   background:radial-gradient(circle at 50% 40%,#3c4a32,#1f281b);border:3px solid var(--khaki);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
   box-shadow:0 0 0 14px rgba(201,185,139,.08),0 0 0 28px rgba(201,185,139,.04),0 20px 60px rgba(0,0,0,.5)}
 #hub .center .ar{font-family:"Amiri";font-size:56px;color:var(--khaki);line-height:1}
-#hub .center b{font-family:"Black Ops One";font-weight:400;font-size:44px;line-height:1.02;margin-top:6px}
+#hub .center b{font-family:"Cinzel";font-weight:400;font-size:44px;line-height:1.02;margin-top:6px}
 #hub .center small{font-family:"Barlow Condensed";font-size:20px;letter-spacing:.24em;color:var(--amber);margin-top:8px}
 .node{position:absolute;width:420px;transform:translate(-50%,-50%);cursor:pointer;background:linear-gradient(180deg,rgba(50,63,43,.96),rgba(34,43,29,.96));
   border:2px solid rgba(201,185,139,.45);border-radius:8px;padding:16px 20px 16px 96px;transition:transform .25s, border-color .25s, box-shadow .25s}
 .node:hover{transform:translate(-50%,-50%) scale(1.04);border-color:var(--amber);box-shadow:0 0 0 4px rgba(224,161,58,.25)}
 .node .n{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:62px;height:62px;border-radius:50%;background:var(--panel2);border:3px solid var(--khaki);
-  display:flex;align-items:center;justify-content:center;font-family:"Black Ops One";font-size:30px;color:var(--khaki)}
+  display:flex;align-items:center;justify-content:center;font-family:"Cinzel";font-size:30px;color:var(--khaki)}
 .node .t{font-family:"Barlow Condensed";font-weight:700;font-size:30px;line-height:1.05;letter-spacing:.02em;text-transform:uppercase;color:var(--sand)}
 .node .k{font-size:19px;color:var(--muted);margin-top:6px;line-height:1.3}
 .node.done{border-color:rgba(127,176,105,.8)}
@@ -352,18 +352,18 @@ svg .flowdone{fill:none;stroke:var(--green);stroke-width:5;opacity:.9}
 .roster th{font-family:"Barlow Condensed";letter-spacing:.14em;text-transform:uppercase;font-size:22px;color:var(--amber);text-align:left;padding:8px 12px;border-bottom:2px solid rgba(201,185,139,.4)}
 .roster td{font-size:27px;padding:12px 14px;border-bottom:1px solid rgba(201,185,139,.15);vertical-align:top;line-height:1.3}
 .roster td:first-child{font-weight:600;color:var(--sand)}
-.roster tr.tot td{border-top:2px solid var(--amber);font-family:"Black Ops One";font-size:28px;color:var(--amber)}
+.roster tr.tot td{border-top:2px solid var(--amber);font-family:"Cinzel";font-size:28px;color:var(--amber)}
 .sym{display:inline-block;width:26px;height:18px;vertical-align:-2px;margin-right:8px}
 
 .keys3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:10px}
 .keyc{text-align:center;padding:22px 16px}
-.keyc .ki{font-family:"Black Ops One";font-size:66px;color:var(--amber);line-height:1}
+.keyc .ki{font-family:"Cinzel";font-size:66px;color:var(--amber);line-height:1}
 .keyc .kn{font-family:"Barlow Condensed";font-weight:700;font-size:34px;letter-spacing:.08em;text-transform:uppercase;margin:8px 0 4px}
 .keyc p{font-size:27px;margin:0}
 
 .spy{position:relative;height:600px}
 .spy .pt{position:absolute;width:300px;transform:translate(-50%,-50%);text-align:center;padding:16px 14px}
-.spy .pt b{display:block;font-family:"Black Ops One";font-weight:400;font-size:30px}
+.spy .pt b{display:block;font-family:"Cinzel";font-weight:400;font-size:30px}
 .spy .pt span{font-size:21px;color:var(--muted)}
 .spy svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .spy .msg{fill:none;stroke-width:4;stroke-dasharray:10 8;animation:march 1s linear infinite}
@@ -372,7 +372,7 @@ svg .flowdone{fill:none;stroke:var(--green);stroke-width:5;opacity:.9}
 .ib{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
 .ib .card{padding:18px 22px}
 .ib .card h3{font-size:27px;margin-bottom:6px;display:flex;gap:12px;align-items:center}
-.ib .card h3 i{font-style:normal;font-family:"Black Ops One";background:var(--amber);color:#111;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+.ib .card h3 i{font-style:normal;font-family:"Cinzel";background:var(--amber);color:#111;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:21px;flex:none}
 .ib .card p{font-size:25px;line-height:1.35;margin:0 0 6px}
 .ib .card p.ap{color:var(--khaki)}
 .ib .card p.ap::before{content:"APLIKASI ▸ ";font-family:"Barlow Condensed";font-weight:700;letter-spacing:.1em;color:var(--amber)}
@@ -382,7 +382,7 @@ svg .ov.on.out{opacity:0}
 svg .ov.on.out.keep{opacity:.15;transition:opacity 2.4s}
 
 svg .lb.callout text{fill:#ece2c6;stroke:none;font-family:"Barlow Condensed";font-weight:700;letter-spacing:.03em}
-svg .lb.big-num text{fill:#b5352b;stroke:#f4eedd;stroke-width:8px;font-family:"Black Ops One"}
+svg .lb.big-num text{fill:#b5352b;stroke:#f4eedd;stroke-width:8px;font-family:"Cinzel"}
 svg .ov.on.out{opacity:0}
 svg .ov.on.out.keep{opacity:.15;transition:opacity 2.4s}
 .tl.grid2{display:grid;grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(5,auto);column-gap:60px}
@@ -394,13 +394,178 @@ svg .ov.on.out.keep{opacity:.15;transition:opacity 2.4s}
 .dims{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
 .dims div{border:2px solid rgba(76,143,208,.6);background:rgba(76,143,208,.1);border-radius:6px;padding:10px 14px;text-align:center}
 .dims small{display:block;font-family:"Barlow Condensed";font-weight:700;letter-spacing:.2em;color:#8fbcea;font-size:19px}
-.dims b{display:block;font-family:"Black Ops One";font-weight:400;font-size:34px;color:var(--sand);line-height:1.15}
+.dims b{display:block;font-family:"Cinzel";font-weight:400;font-size:34px;color:var(--sand);line-height:1.15}
 .dims i{display:block;font-style:normal;font-size:20px;color:var(--khaki)}
 svg.scale .sct{font-family:"Barlow Condensed";font-weight:700;letter-spacing:.14em;font-size:20px;fill:#a8ad94}
-svg.scale .scd{font-family:"Black Ops One";font-size:26px;fill:#ece2c6;text-anchor:middle}
+svg.scale .scd{font-family:"Cinzel";font-size:26px;fill:#ece2c6;text-anchor:middle}
 svg.scale .scl{font-family:"Barlow Condensed";font-weight:700;font-size:22px;fill:#ece2c6;text-anchor:middle;letter-spacing:.04em}
+
+/* ===================== CINEMATIC STORM + LIQUID GLASS THEME ===================== */
+:root{
+  --bg:#0d1211; --sand:#eef0e8; --khaki:#d9cfa8; --muted:#a9b2a8; --amber:#e6c277; --red:#e0806d; --blue:#9cc7e8; --green:#a9d18e;
+  --glass:rgba(28,36,33,.34); --glass2:rgba(255,255,255,.07); --gline:rgba(255,255,255,.22);
+}
+#stage{background:#0b0f0e}
+#stage::before{display:none}
+
+/* ---------- sky layers ---------- */
+#sky{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+#sky svg{position:absolute;inset:0;width:100%;height:100%;will-change:transform}
+#sky .rays{position:absolute;left:-20%;top:-35%;width:140%;height:150%;
+  background:repeating-conic-gradient(from 196deg at 62% 8%, rgba(255,250,225,.0) 0deg, rgba(255,250,225,.16) 1.4deg, rgba(255,250,225,0) 3.2deg, rgba(255,250,225,0) 6deg);
+  -webkit-mask:radial-gradient(ellipse 55% 70% at 60% 20%, #000 10%, transparent 75%);mask:radial-gradient(ellipse 55% 70% at 60% 20%, #000 10%, transparent 75%);
+  filter:blur(10px);mix-blend-mode:screen;animation:rays 14s ease-in-out infinite alternate;will-change:opacity,transform}
+@keyframes rays{0%{opacity:.55;transform:rotate(-1.2deg)}100%{opacity:1;transform:rotate(1.2deg)}}
+#sky .fog{position:absolute;left:-10%;width:120%;height:340px;bottom:120px;filter:blur(40px);opacity:.55;will-change:transform;
+  background:radial-gradient(ellipse 30% 50% at 25% 50%,rgba(220,228,215,.45),transparent 70%),radial-gradient(ellipse 35% 45% at 70% 55%,rgba(220,228,215,.35),transparent 70%);
+  animation:fog 38s ease-in-out infinite alternate}
+#sky .fog.b{bottom:20px;height:260px;opacity:.35;animation-duration:52s;animation-direction:alternate-reverse}
+@keyframes fog{to{transform:translateX(7%)}}
+#sky .grain{position:absolute;inset:0;opacity:.09;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>")}
+#sky .vig{position:absolute;inset:0;background:radial-gradient(ellipse 80% 75% at 55% 40%,transparent 35%,rgba(0,0,0,.62) 100%)}
+.slide,#hud,#foot{z-index:2}
+#hud,#foot{z-index:20}
+
+/* ---------- liquid glass primitives ---------- */
+.card,.quote,.notebox,.tl .ev,ol.steplist li,.dims div,.mapwrap,.node,#hub .center,.roster,.crumb,.hbtn,.navb,.mapctl button,.mapctl .deg,.maptitle,#cover .meta div,.bigbtn,#prog{
+  -webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
+.card{background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.03) 45%,rgba(255,255,255,.06));
+  border:1px solid var(--gline);border-radius:26px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 30px rgba(255,255,255,.04),0 24px 60px rgba(0,0,0,.45);
+  background-color:var(--glass);overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:55%;width:auto;border:0;opacity:1;border-radius:26px 26px 60% 60%/26px 26px 30px 30px;
+  background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,0));pointer-events:none}
+.card::after{content:"";position:absolute;inset:auto -30% -60% auto;width:70%;height:90%;border:0;opacity:1;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(230,194,119,.10),transparent);pointer-events:none}
+.card > *{position:relative}
+.card.red{border-color:rgba(240,140,120,.45);box-shadow:inset 0 1px 0 rgba(255,210,200,.35),0 24px 60px rgba(0,0,0,.45),0 0 40px rgba(224,128,109,.10)}
+.card.blue{border-color:rgba(156,199,232,.5);box-shadow:inset 0 1px 0 rgba(220,240,255,.4),0 24px 60px rgba(0,0,0,.45),0 0 40px rgba(156,199,232,.10)}
+
+/* typography */
+h2{font-family:"Cinzel",serif;font-weight:700;letter-spacing:.03em;color:#f6f3e6;text-shadow:0 2px 24px rgba(0,0,0,.55),0 0 40px rgba(255,245,210,.12);font-size:54px}
+h3{color:var(--khaki)}
+.tag{color:var(--amber);text-shadow:0 1px 10px rgba(0,0,0,.6)}
+.tag::before{height:2px;background:linear-gradient(90deg,transparent,var(--amber));width:44px}
+p,li,.lead{text-shadow:0 1px 12px rgba(0,0,0,.35)}
+.pg{background:rgba(217,207,168,.88);color:#1b1d17;border-radius:999px;padding:1px 9px 0}
+.web{background:rgba(120,175,220,.85);border-radius:999px;padding:1px 9px 0}
+.quote{background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03));border:1px solid var(--gline);border-left:4px solid var(--khaki);
+  border-radius:18px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 16px 40px rgba(0,0,0,.35);background-color:var(--glass)}
+.quote.ayat{border-left-color:var(--green)}
+.notebox{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:10px 16px;color:#c3cabf}
+ul.ops li::before{border-color:var(--amber);border-radius:3px;box-shadow:0 0 10px rgba(230,194,119,.5)}
+
+/* HUD & footer */
+#hud{background:linear-gradient(rgba(8,11,10,.55),rgba(8,11,10,0));border-bottom:0}
+#hud .brand{font-family:"Cinzel";font-weight:700;color:#f3efe0;letter-spacing:.12em}
+.crumb{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:5px 14px;color:#d6dbd2;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.crumb b{font-family:"Cinzel";font-weight:700;color:var(--amber)}
+.crumb:hover{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.35)}
+.crumb.cur{background:linear-gradient(180deg,rgba(255,236,190,.55),rgba(230,194,119,.35));border-color:rgba(255,240,200,.7);color:#1c1a12;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 24px rgba(230,194,119,.35)}
+.hbtn,.navb{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.22);border-radius:999px;color:#eef0e8;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.hbtn:hover,.navb:hover{background:rgba(255,255,255,.22);color:#fff}
+.navb{width:52px}
+#foot{background:linear-gradient(rgba(8,11,10,0),rgba(8,11,10,.55));border-top:0}
+#foot .keys kbd{border-color:rgba(255,255,255,.25);border-radius:6px;background:rgba(255,255,255,.06);color:#e6e9e0}
+#prog{height:6px;background:rgba(255,255,255,.12);border-radius:99px}
+#prog i{background:linear-gradient(90deg,#f6e7b9,var(--amber));box-shadow:0 0 12px rgba(230,194,119,.7)}
+
+/* cover */
+#cover .ar{color:#efe6c8;text-shadow:0 0 40px rgba(255,240,200,.35)}
+#cover h1{font-family:"Cinzel";font-weight:700;font-size:132px;letter-spacing:.06em;color:#f7f4ea;text-shadow:0 4px 40px rgba(0,0,0,.6),0 0 60px rgba(255,245,215,.25)}
+#cover .sub{color:var(--amber);text-shadow:0 2px 14px rgba(0,0,0,.7)}
+#cover .meta div{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.03));background-color:var(--glass);border:1px solid var(--gline);border-radius:22px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 20px 50px rgba(0,0,0,.45)}
+#cover .meta b{font-family:"Cinzel";font-weight:700;color:#f6e7b9}
+.bigbtn{font-family:"Cinzel";font-weight:700;background:linear-gradient(180deg,rgba(255,240,205,.75),rgba(230,194,119,.55));color:#1c1a12;border:1px solid rgba(255,245,215,.8);
+  border-radius:999px;box-shadow:inset 0 1px 0 #fff,0 10px 40px rgba(230,194,119,.35)}
+
+/* hub */
+#hub .center{background:radial-gradient(circle at 35% 28%,rgba(255,255,255,.28),rgba(255,255,255,.06) 45%,rgba(20,28,25,.35));border:1px solid rgba(255,255,255,.35);
+  box-shadow:inset 0 2px 0 rgba(255,255,255,.5),inset 0 -20px 40px rgba(0,0,0,.25),0 0 0 18px rgba(255,255,255,.04),0 0 80px rgba(255,240,200,.18),0 30px 70px rgba(0,0,0,.5)}
+#hub .center b{font-family:"Cinzel";font-weight:700;font-size:40px}
+.node{background:linear-gradient(135deg,rgba(255,255,255,.16),rgba(255,255,255,.04));background-color:var(--glass);border:1px solid var(--gline);border-radius:24px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 20px 50px rgba(0,0,0,.45)}
+.node:hover{border-color:rgba(255,240,200,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 4px rgba(230,194,119,.18),0 20px 50px rgba(0,0,0,.45)}
+.node .n{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.4);font-family:"Cinzel";font-weight:700;color:#f3efe0;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.node.done{border-color:rgba(169,209,142,.7)}
+.node.done .n{background:rgba(169,209,142,.75);color:#13200c}
+.node.next{border-color:rgba(255,236,190,.8)}
+.node.next .n{background:linear-gradient(180deg,#f8e9be,#e6c277);color:#1c1a12}
+.node .st{border-radius:999px}
+@keyframes nodeglow{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 10px rgba(230,194,119,.16),0 0 50px rgba(230,194,119,.25)}}
+svg .flow{stroke:#f0d79a}
+svg .spoke{stroke:rgba(255,255,255,.22)}
+
+/* lists, timelines, tables */
+ol.steplist li{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:16px}
+ol.steplist li::before{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.4);font-family:"Cinzel";font-weight:700}
+ol.steplist li.now{background:linear-gradient(135deg,rgba(255,240,205,.20),rgba(255,255,255,.05));outline:0;border-color:rgba(255,236,190,.55);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 0 30px rgba(230,194,119,.15)}
+.tl::before{background:linear-gradient(rgba(255,255,255,.5),rgba(255,255,255,.05))}
+.tl .ev{border-radius:16px;border:1px solid transparent}
+.tl .ev::before{background:rgba(20,26,24,.8);border:2px solid rgba(255,255,255,.6);border-radius:50%;transform:none}
+.tl .ev.now{background:linear-gradient(135deg,rgba(255,240,205,.18),rgba(255,255,255,.04));outline:0;border-color:rgba(255,236,190,.5);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.tl .ev.now::before{background:var(--amber);border-color:#fff3d0;box-shadow:0 0 14px var(--amber)}
+.roster{border-collapse:separate;border-spacing:0;background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.03));background-color:var(--glass);
+  border:1px solid var(--gline);border-radius:24px;overflow:hidden;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 24px 60px rgba(0,0,0,.45)}
+.roster th{border-bottom:1px solid rgba(255,255,255,.2);padding:14px 16px;background:rgba(255,255,255,.05)}
+.roster td{border-bottom:1px solid rgba(255,255,255,.08);padding:12px 16px}
+.roster tr.tot td{font-family:"Cinzel";font-weight:700;border-top:1px solid rgba(255,236,190,.5)}
+.keyc .ki,.ib .card h3 i{font-family:"Cinzel";font-weight:700}
+.keyc .ki{color:#f6e7b9;text-shadow:0 0 30px rgba(230,194,119,.5)}
+.dims div{background:linear-gradient(135deg,rgba(156,199,232,.18),rgba(255,255,255,.03));border:1px solid rgba(156,199,232,.45);border-radius:20px;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.dims b{font-family:"Cinzel";font-weight:700}
+.spy .pt b{font-family:"Cinzel";font-weight:700}
+
+/* maps inside glass */
+.mapwrap{border:1px solid rgba(255,255,255,.3);border-radius:26px;background:rgba(255,255,255,.05);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 30px 70px rgba(0,0,0,.55)}
+.mapwrap .ticks{display:none}
+.mapwrap::after{content:"";position:absolute;inset:0;border-radius:26px;pointer-events:none;z-index:3;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.15),inset 0 0 60px rgba(0,0,0,.35);background:linear-gradient(180deg,rgba(255,255,255,.08),transparent 22%)}
+.mapctl{right:14px;top:14px}
+.mapctl button{background:rgba(30,38,35,.45);border:1px solid rgba(255,255,255,.3);border-radius:14px;color:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.mapctl button:hover{background:rgba(255,255,255,.3);color:#fff}
+.mapctl .deg{background:rgba(30,38,35,.45);border-radius:10px;color:#f3efe0}
+.maptitle{background:rgba(30,38,35,.5);border:1px solid rgba(255,255,255,.25);border-radius:999px;color:#f3efe0;left:18px;bottom:16px;padding:5px 14px}
+svg .paper{fill:#ddd4ba}
+svg .callout rect{fill:rgba(22,28,26,.88);rx:10px}
+svg .big-num text,svg .lb.big-num text{font-family:"Cinzel";font-weight:700}
+.spy .pt{background-color:rgba(18,24,22,.55)}
+#sky .rays{opacity:.8}
+body.lite #sky .rays,body.lite #sky .fog{animation:none}
+body.lite .card,body.lite .quote,body.lite .node,body.lite .roster,body.lite .tl .ev,body.lite ol.steplist li{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(24,31,29,.82)}
 </style></head><body>
 <div id="viewport"><div id="stage">
+<div id="sky">
+<svg viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice">
+ <defs>
+  <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c2422"/><stop offset=".45" stop-color="#3a4440"/><stop offset=".62" stop-color="#8d978c"/><stop offset=".7" stop-color="#4b5548"/><stop offset="1" stop-color="#121713"/></linearGradient>
+  <radialGradient id="sun" cx=".6" cy=".3" r=".45"><stop offset="0" stop-color="#fbf6e2" stop-opacity=".85"/><stop offset=".35" stop-color="#dfe3d4" stop-opacity=".35"/><stop offset="1" stop-color="#dfe3d4" stop-opacity="0"/></radialGradient>
+  <filter id="cloudsD" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".0018 .0042" numOctaves="5" seed="8"/>
+    <feColorMatrix values="0 0 0 0 .08  0 0 0 0 .1  0 0 0 0 .095  0 0 0 -2.4 1.75"/></filter>
+  <filter id="cloudsL" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".003 .007" numOctaves="4" seed="21"/>
+    <feColorMatrix values="0 0 0 0 .86  0 0 0 0 .88  0 0 0 0 .83  0 0 0 -3 1.65"/></filter>
+  <linearGradient id="fadeTop" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#fff"/><stop offset=".68" stop-color="#000"/></linearGradient>
+  <mask id="mTop"><rect width="1920" height="1080" fill="url(#fadeTop)"/></mask>
+  <radialGradient id="litM" cx=".6" cy=".32" r=".38"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></radialGradient>
+  <mask id="mLit"><rect width="1920" height="1080" fill="url(#litM)"/></mask>
+  <linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#47513c"/><stop offset=".35" stop-color="#2a3324"/><stop offset="1" stop-color="#0c100b"/></linearGradient>
+ </defs>
+ <rect width="1920" height="1080" fill="url(#skyG)"/>
+ <rect width="1920" height="1080" fill="url(#sun)"/>
+ <g mask="url(#mTop)"><g mask="url(#mLit)"><rect width="1920" height="1080" filter="url(#cloudsL)" opacity=".7"/></g>
+   <rect width="1920" height="1080" filter="url(#cloudsD)" opacity=".92"/></g>
+ <path d="M0,700 C120,668 220,640 330,652 C420,662 470,612 560,622 C640,630 700,672 800,676 C920,680 1000,700 1120,694 C1240,688 1320,650 1440,640 C1560,632 1660,666 1760,660 C1840,656 1890,640 1920,646 V760 H0 Z" fill="#59625a" opacity=".55"/>
+ <path d="M0,735 C160,720 300,706 460,716 C640,728 760,742 960,738 C1160,734 1320,716 1500,720 C1680,724 1800,736 1920,730 V1080 H0 Z" fill="url(#grass)"/>
+ <g fill="#0f140e" opacity=".55">
+  <path d="M120,1080 Q260,980 420,1000 Q560,1016 640,1080Z"/><path d="M1380,1080 Q1520,990 1720,1004 Q1860,1014 1920,1040 V1080Z"/></g>
+</svg>
+<div class="rays"></div><div class="fog"></div><div class="fog b"></div><div class="grain"></div><div class="vig"></div>
+</div>
 
 <div id="hud">
   <div class="brand">OPERASI AHZAB<small>SYAWAL 5H · MADINAH</small></div>
@@ -830,7 +995,7 @@ svg.scale .scl{font-family:"Barlow Condensed";font-weight:700;font-size:22px;fil
       <div class="ev f"><b class="t">ARAHAN NABI s.a.w.</b>“Sesungguhnya kamu hanya seorang, kalahkan musuh mengikut kemampuanmu. <b class="hl">Sesungguhnya peperangan itu satu muslihat.</b>” <span class="pg">hlm. 630</span></div>
     </div>
     <div class="card f" style="align-self:center;text-align:center">
-      <div style="font-family:'Black Ops One';font-size:90px;color:var(--amber);line-height:1">1</div>
+      <div style="font-family:'Cinzel';font-size:90px;color:var(--amber);line-height:1">1</div>
       <h3 style="margin-top:8px">orang ejen</h3>
       <p>melawan pakatan <b class="en">10 000</b> tentera — dengan <b>kepercayaan</b> kedua-dua pihak musuh terhadapnya (dia ahli keluarga yang mesra dengan Bani Quraizah semasa Jahiliyah). <span class="pg">hlm. 631</span></p>
     </div>
@@ -849,7 +1014,7 @@ svg.scale .scl{font-family:"Barlow Condensed";font-weight:700;font-size:22px;fil
       <g class="f"><path class="msg" stroke="#e0a13a" d="M1050,410 Q1230,470 1372,520" marker-end="url(#ah)"/><text class="mtxt" x="1130" y="565" text-anchor="middle">③ Pesanan sama kepada Ghatafan</text></g>
       <g class="f"><path class="msg" stroke="#c4473a" d="M1372,150 Q896,10 420,150" marker-end="url(#ahr)"/><text class="mtxt" x="896" y="110" text-anchor="middle">④ Malam Sabtu, Syawal 5H — Quraisy &amp; Ghatafan: “Bangkitlah bersama kami!”</text></g>
       <g class="f"><path class="msg" stroke="#c4473a" d="M420,215 Q896,160 1372,215" marker-end="url(#ahr)"/><text class="mtxt" x="896" y="235" text-anchor="middle">⑤ Quraizah: “Hari Sabtu… hantar jaminan dahulu” → Quraisy &amp; Ghatafan menolak</text></g>
-      <g class="f"><text x="896" y="640" text-anchor="middle" style="font-family:'Black Ops One';font-size:44px;fill:#c4473a">✕ PAKATAN PECAH — SALING TIDAK PERCAYA ✕</text></g>
+      <g class="f"><text x="896" y="640" text-anchor="middle" style="font-family:'Cinzel';font-size:44px;fill:#c4473a">✕ PAKATAN PECAH — SALING TIDAK PERCAYA ✕</text></g>
     </svg>
     <div class="pt card red" style="left:270px;top:190px"><b>BANI QURAIZAH</b><span>Yahudi Madinah</span></div>
     <div class="pt card blue" style="left:896px;top:390px"><b style="color:var(--amber)">NU'AIM</b><span>ejen rahsia Islam</span></div>
@@ -943,7 +1108,7 @@ svg.scale .scl{font-family:"Barlow Condensed";font-weight:700;font-size:22px;fil
 <section class="slide" id="end" data-p="end" data-title="Tamat">
   <div style="text-align:center;margin-top:40px">
     <div class="tag" style="justify-content:center">Misi Selesai</div>
-    <h1 style="font-family:'Black Ops One';font-weight:400;font-size:130px;margin:10px 0 0">TAMAT</h1>
+    <h1 style="font-family:'Cinzel';font-weight:400;font-size:130px;margin:10px 0 0">TAMAT</h1>
     <p class="lead">“…Kalahkan kumpulan-kumpulan kafir itu…” — doa yang dimakbulkan. <span class="pg">hlm. 632</span></p>
   </div>
   <div class="cols" style="margin-top:34px">
@@ -962,7 +1127,7 @@ svg.scale .scl{font-family:"Barlow Condensed";font-weight:700;font-size:22px;fil
   <button class="navb" id="bPrev" title="Sebelum (←)">◀</button>
   <button class="navb" id="bNext" title="Seterusnya (→)">▶</button>
   <div id="prog"><i></i></div>
-  <div class="keys"><kbd>←</kbd><kbd>→</kbd> navigasi · <kbd>H</kbd> peta misi · <kbd>1</kbd>–<kbd>7</kbd> poin · <kbd>[</kbd><kbd>]</kbd> putar peta · <kbd>F</kbd> skrin penuh</div>
+  <div class="keys"><kbd>←</kbd><kbd>→</kbd> navigasi · <kbd>H</kbd> peta misi · <kbd>1</kbd>–<kbd>7</kbd> poin · <kbd>[</kbd><kbd>]</kbd> putar peta · <kbd>F</kbd> skrin penuh · <kbd>L</kbd> mod ringan</div>
 </div>
 </div></div>
 
@@ -1387,6 +1552,7 @@ addEventListener('keydown',e=>{
   else if(k==='h'||k==='H'||k==='Escape'){ if(!document.fullscreenElement||k!=='Escape') goHub(); }
   else if(/^[1-7]$/.test(k)) goPoint(+k);
   else if(k==='f'||k==='F') toggleFs();
+  else if(k==='l'||k==='L') document.body.classList.toggle('lite');
   else if(V && k==='[') act(V,'rl'); else if(V && k===']') act(V,'rr');
   else if(V && (k==='+'||k==='=')) act(V,'zi'); else if(V && (k==='-'||k==='_')) act(V,'zo');
   else if(V && (k==='r'||k==='R')) act(V,'n');
