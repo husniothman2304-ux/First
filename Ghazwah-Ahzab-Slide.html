@@ -558,6 +558,33 @@ svg .kmline{fill:none;stroke:#7a5a12;stroke-width:2;stroke-dasharray:3 6}
 svg .callout.km rect{fill:rgba(250,240,210,.92);stroke:#7a5a12;stroke-width:1.5}
 svg .lb.callout.km text{fill:#3b2c08}
 @keyframes pulse{0%{stroke-opacity:.9;stroke-width:2.5}100%{stroke-opacity:0;stroke-width:.5}}
+
+/* ===== cinematic moving light ===== */
+#sky svg.clouds{left:-12%;width:124%;right:auto;animation:cloudDrift 46s ease-in-out infinite alternate}
+@keyframes cloudDrift{0%{transform:translateX(-3.5%) scale(1.02)}100%{transform:translateX(3.5%) scale(1.06)}}
+#sky .sunglow{position:absolute;left:62%;top:30%;width:1100px;height:760px;margin:-380px 0 0 -550px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(255,248,222,.55),rgba(255,240,200,.18) 45%,transparent 75%);mix-blend-mode:screen;
+  animation:sunBreath 7s ease-in-out infinite alternate;will-change:transform,opacity}
+@keyframes sunBreath{0%{opacity:.35;transform:scale(.88)}100%{opacity:1;transform:scale(1.1)}}
+#sky .rays{transform-origin:62% 8%;animation:raySweep 11s ease-in-out infinite alternate}
+#sky .rays.r2{background:repeating-conic-gradient(from 188deg at 62% 8%, rgba(255,246,215,0) 0deg, rgba(255,246,215,.22) 2.2deg, rgba(255,246,215,0) 4.8deg, rgba(255,246,215,0) 9deg);
+  filter:blur(16px);animation:raySweep2 17s ease-in-out infinite alternate}
+@keyframes raySweep{0%{transform:rotate(-7deg);opacity:.25}35%{opacity:.95}60%{opacity:.55}100%{transform:rotate(7deg);opacity:1}}
+@keyframes raySweep2{0%{transform:rotate(6deg);opacity:.9}50%{opacity:.2}100%{transform:rotate(-8deg);opacity:.85}}
+/* light sweeping across glass */
+.card::after,.node::after,.roster::after{content:"";position:absolute;inset:0;width:auto;height:auto;border:0;border-radius:inherit;opacity:1;pointer-events:none;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,250,230,.16) 47%,rgba(255,255,255,.28) 50%,rgba(255,250,230,.16) 53%,transparent 65%);
+  background-size:300% 100%;background-repeat:no-repeat;animation:glassSweep 9s ease-in-out infinite}
+.roster{position:relative}
+@keyframes glassSweep{0%{background-position:120% 0}45%{background-position:-20% 0}55%{background-position:-20% 0}100%{background-position:120% 0}}
+.node:nth-child(odd)::after{animation-delay:-3s}.card:nth-of-type(2)::after{animation-delay:-2.2s}.card:nth-of-type(3)::after{animation-delay:-4.4s}
+#hub .center{animation:orbGlow 6s ease-in-out infinite alternate}
+@keyframes orbGlow{0%{box-shadow:inset 0 2px 0 rgba(255,255,255,.5),0 0 0 18px rgba(255,255,255,.04),0 0 50px rgba(255,240,200,.10),0 30px 70px rgba(0,0,0,.5)}
+  100%{box-shadow:inset 0 2px 0 rgba(255,255,255,.6),0 0 0 22px rgba(255,255,255,.06),0 0 120px rgba(255,240,200,.35),0 30px 70px rgba(0,0,0,.5)}}
+#cover h1{animation:titleGlow 6s ease-in-out infinite alternate}
+@keyframes titleGlow{0%{text-shadow:0 4px 40px rgba(0,0,0,.6),0 0 30px rgba(255,245,215,.12)}100%{text-shadow:0 4px 40px rgba(0,0,0,.6),0 0 90px rgba(255,245,215,.55)}}
+body.lite #sky *,body.lite .card::after,body.lite .node::after,body.lite .roster::after,body.lite #hub .center,body.lite #cover h1{animation:none!important}
+@media (prefers-reduced-motion:reduce){#sky *,.card::after,.node::after,.roster::after,#hub .center,#cover h1{animation:none!important}}
 </style></head><body>
 <div id="viewport"><div id="stage">
 <div id="sky">
@@ -577,14 +604,17 @@ svg .lb.callout.km text{fill:#3b2c08}
  </defs>
  <rect width="1920" height="1080" fill="url(#skyG)"/>
  <rect width="1920" height="1080" fill="url(#sun)"/>
- <g mask="url(#mTop)"><g mask="url(#mLit)"><rect width="1920" height="1080" filter="url(#cloudsL)" opacity=".7"/></g>
-   <rect width="1920" height="1080" filter="url(#cloudsD)" opacity=".92"/></g>
  <path d="M0,700 C120,668 220,640 330,652 C420,662 470,612 560,622 C640,630 700,672 800,676 C920,680 1000,700 1120,694 C1240,688 1320,650 1440,640 C1560,632 1660,666 1760,660 C1840,656 1890,640 1920,646 V760 H0 Z" fill="#59625a" opacity=".55"/>
  <path d="M0,735 C160,720 300,706 460,716 C640,728 760,742 960,738 C1160,734 1320,716 1500,720 C1680,724 1800,736 1920,730 V1080 H0 Z" fill="url(#grass)"/>
  <g fill="#0f140e" opacity=".55">
   <path d="M120,1080 Q260,980 420,1000 Q560,1016 640,1080Z"/><path d="M1380,1080 Q1520,990 1720,1004 Q1860,1014 1920,1040 V1080Z"/></g>
 </svg>
-<div class="rays"></div><div class="fog"></div><div class="fog b"></div><div class="grain"></div><div class="vig"></div>
+<svg class="clouds" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+ <g mask="url(#mTop)"><g mask="url(#mLit)"><rect width="1920" height="1080" filter="url(#cloudsL)" opacity=".7"/></g>
+   <rect width="1920" height="1080" filter="url(#cloudsD)" opacity=".92"/></g>
+</svg>
+<div class="sunglow"></div>
+<div class="rays"></div><div class="rays r2"></div><div class="fog"></div><div class="fog b"></div><div class="grain"></div><div class="vig"></div>
 </div>
 
 <div id="hud">
