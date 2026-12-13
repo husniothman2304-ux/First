@@ -391,6 +391,11 @@ svg .ov.on.out.keep{opacity:.15;transition:opacity 2.4s}
 .mapview[data-map=arabia] svg .route.r-ag{stroke-width:4}
 .mapview[data-map=arabia] svg .ring{stroke-width:3}
 .mapview[data-map=arabia] svg .encircle{stroke-width:4}
+.dims{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
+.dims div{border:2px solid rgba(76,143,208,.6);background:rgba(76,143,208,.1);border-radius:6px;padding:10px 14px;text-align:center}
+.dims small{display:block;font-family:"Barlow Condensed";font-weight:700;letter-spacing:.2em;color:#8fbcea;font-size:19px}
+.dims b{display:block;font-family:"Black Ops One";font-weight:400;font-size:34px;color:var(--sand);line-height:1.15}
+.dims i{display:block;font-style:normal;font-size:20px;color:var(--khaki)}
 </style></head><body>
 <div id="viewport"><div id="stage">
 
@@ -515,6 +520,12 @@ svg .ov.on.out.keep{opacity:.15;transition:opacity 2.4s}
         <li class="f">Parit digali di bahagian Utara Madinah — satu-satunya laluan musuh yang besar. <span class="pg">hlm. 618</span></li>
         <li class="f">Arahan Nabi s.a.w.: <b class="hl">setiap 10 orang menggali 40 hasta</b>. <span class="pg">hlm. 614</span> Menurut sebahagian sumber sirah, parit siap dalam kira-kira 6 hari. <span class="web">sirah</span></li>
       </ul>
+      <div class="dims f">
+        <div><small>PANJANG</small><b>±5000 hasta</b><i>≈ 5.5 km</i></div>
+        <div><small>LEBAR</small><b>±9 hasta</b><i>≈ 4.6 m</i></div>
+        <div><small>DALAM</small><b>≈ 3.2 m</b><i>lebih tinggi daripada orang dewasa</i></div>
+      </div>
+      <p class="notebox f" style="margin-top:8px">Buku hanya menyebut “parit lebar” <span class="pg">hlm. 620</span>. Ukuran ialah anggaran ahli sirah (Dr Akram Diya' Al-Umari: 5000 × 9 hasta; Dr Syauqi Abu Khalil, <i>Atlas Hadith Nabawi</i>: 5544 m × 4.62 m × 3.23 m) <span class="web">anggaran</span></p>
     </div>
     <div class="mapwrap" style="height:840px"><div class="mapview" data-map="madinah" data-ov="ov2b" data-zoom="0.74" data-cx="500" data-cy="860"></div><div class="ticks"></div><div class="maptitle">PETA 2 · PEPERANGAN AHZAB (hlm. 625)</div></div>
   </div>
@@ -875,7 +886,8 @@ svg .ov.on.out.keep{opacity:.15;transition:opacity 2.4s}
     <div class="card"><h3>Info tambahan sahih (≈20%) <span class="web" style="font-size:16px">sumber</span></h3>
       <p style="font-size:21px">• Al-Quran, Surah Al-Ahzab 33:9 — angin ribut & tentera yang tidak kelihatan (quran.com, tafsir Ibn Kathir)<br>
       • Sahih Muslim no. 1788 — misi Huzaifah bin Al-Yaman pada malam sejuk (sunnah.com)<br>
-      • Tempoh menggali parit ±6 hari — riwayat sirah (rujukan umum sejarah)</p></div>
+      • Tempoh menggali parit ±6 hari — riwayat sirah (rujukan umum sejarah)<br>
+      • Ukuran parit (±5000 × 9 hasta ≈ 5.5 km × 4.6 m, dalam ≈ 3.2 m) — anggaran Dr Akram Diya' Al-Umari & Dr Syauqi Abu Khalil, <i>Atlas Hadith Nabawi</i></p></div>
   </div>
 </section>
 
@@ -1101,7 +1113,8 @@ OV.ov2b = () => MK +
  `<g class="ov" data-s="3" data-off="4">${callout(430,600,['UTARA TERDEDAH','LALUAN MUSUH'],'red',26)}</g>` +
  ov(4, parit()) +
  `<g class="ov" data-s="4" data-off="5">${callout(430,600,'PARIT DIGALI DI UTARA','',26)}</g>` +
- ov(5, callout(430,600,['10 ORANG = 40 HASTA','± 6 HARI SIAP'],'blue',26));
+ `<g class="ov" data-s="5" data-off="6">${callout(430,600,['10 ORANG = 40 HASTA','± 6 HARI SIAP'],'blue',26)}</g>` +
+ ov(6, callout(430,600,['PANJANG ≈ 5.5 KM (±5000 HASTA)','LEBAR ≈ 4.6 M (±9 HASTA)','DALAM ≈ 3.2 M'],'blue',24));
 
 OV.ov2c = () => MK +
  ov(1, QZ() + ring(850,1300,40) + callout(820,1150,'PERJANJIAN ✓','green',24)) +
