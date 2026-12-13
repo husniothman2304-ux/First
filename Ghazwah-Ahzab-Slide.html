@@ -396,6 +396,9 @@ svg .ov.on.out.keep{opacity:.15;transition:opacity 2.4s}
 .dims small{display:block;font-family:"Barlow Condensed";font-weight:700;letter-spacing:.2em;color:#8fbcea;font-size:19px}
 .dims b{display:block;font-family:"Black Ops One";font-weight:400;font-size:34px;color:var(--sand);line-height:1.15}
 .dims i{display:block;font-style:normal;font-size:20px;color:var(--khaki)}
+svg.scale .sct{font-family:"Barlow Condensed";font-weight:700;letter-spacing:.14em;font-size:20px;fill:#a8ad94}
+svg.scale .scd{font-family:"Black Ops One";font-size:26px;fill:#ece2c6;text-anchor:middle}
+svg.scale .scl{font-family:"Barlow Condensed";font-weight:700;font-size:22px;fill:#ece2c6;text-anchor:middle;letter-spacing:.04em}
 </style></head><body>
 <div id="viewport"><div id="stage">
 
@@ -521,13 +524,76 @@ svg .ov.on.out.keep{opacity:.15;transition:opacity 2.4s}
         <li class="f">Arahan Nabi s.a.w.: <b class="hl">setiap 10 orang menggali 40 hasta</b>. <span class="pg">hlm. 614</span> Menurut sebahagian sumber sirah, parit siap dalam kira-kira 6 hari. <span class="web">sirah</span></li>
       </ul>
       <div class="dims f">
-        <div><small>PANJANG</small><b>±5000 hasta</b><i>≈ 5.5 km</i></div>
+        <div><small>PANJANG</small><b>±5000 hasta</b><i>≈ 2.5 km (anggaran lain: 5.5 km)</i></div>
         <div><small>LEBAR</small><b>±9 hasta</b><i>≈ 4.6 m</i></div>
-        <div><small>DALAM</small><b>≈ 3.2 m</b><i>lebih tinggi daripada orang dewasa</i></div>
+        <div><small>DALAM</small><b>≈ 3.2 m</b><i>≈ setinggi 1 tingkat rumah</i></div>
       </div>
-      <p class="notebox f" style="margin-top:8px">Buku hanya menyebut “parit lebar” <span class="pg">hlm. 620</span>. Ukuran ialah anggaran ahli sirah (Dr Akram Diya' Al-Umari: 5000 × 9 hasta; Dr Syauqi Abu Khalil, <i>Atlas Hadith Nabawi</i>: 5544 m × 4.62 m × 3.23 m) <span class="web">anggaran</span></p>
+      <p class="notebox f" style="margin-top:8px">Buku hanya menyebut “parit lebar” <span class="pg">hlm. 620</span>. Ukuran ialah anggaran ahli sirah: Dr Akram Diya' Al-Umari — 5000 × 9 hasta (≈ 2.5 km × 4.6 m); Dr Syauqi Abu Khalil, <i>Atlas Hadith Nabawi</i> — 5544 m × 4.62 m × 3.23 m <span class="web">anggaran</span></p>
     </div>
     <div class="mapwrap" style="height:840px"><div class="mapview" data-map="madinah" data-ov="ov2b" data-zoom="0.74" data-cx="500" data-cy="860"></div><div class="ticks"></div><div class="maptitle">PETA 2 · PEPERANGAN AHZAB (hlm. 625)</div></div>
+  </div>
+</section>
+
+
+<section class="slide" data-p="2" data-title="Skala parit vs Malaysia">
+  <div class="tag">Poin 02 · Reaksi Umat Islam — Skala Parit</div>
+  <h2 style="font-size:50px;margin-bottom:10px">SEBESAR MANA PARIT ITU? BANDINGAN DI MALAYSIA</h2>
+  <div style="display:grid;grid-template-columns:1150px 1fr;gap:30px">
+    <div class="card" style="padding:10px 14px;align-self:start">
+    <svg class="scale" viewBox="0 0 1150 580" width="100%">
+      <defs><pattern id="soil" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#6b5232"/><circle cx="4" cy="5" r="1.6" fill="#8a6c44"/><circle cx="13" cy="12" r="1.4" fill="#57422a"/></pattern>
+        <marker id="dimA" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#ece2c6"/></marker></defs>
+      <text class="sct" x="1140" y="26" style="text-anchor:end">KERATAN RENTAS PARIT (SKALA SEBENAR · 1 m = 70 px)</text>
+      <g class="ruler"></g>
+      <rect x="0" y="330" width="1150" height="250" fill="url(#soil)"/>
+      <path d="M420,330 L440,554 L722,554 L742,330 Z" fill="#141a11"/>
+      <path d="M0,330 H420 L440,554 H722 L742,330 H1150" fill="none" stroke="#c9b98b" stroke-width="3"/>
+      <!-- base dims -->
+      <path d="M420,306 H742" stroke="#ece2c6" stroke-width="3" marker-start="url(#dimA)" marker-end="url(#dimA)"/>
+      <text class="scd" x="581" y="294">LEBAR ≈ 4.6 m</text>
+      <path d="M772,334 V550" stroke="#ece2c6" stroke-width="3" marker-start="url(#dimA)" marker-end="url(#dimA)"/>
+      <text class="scd" x="786" y="450" style="text-anchor:start">DALAM ≈ 3.2 m</text>
+      <!-- 1: person -->
+      <g class="f">
+        <g transform="translate(500,554)" fill="#4c8fd0" stroke="none">
+          <circle cx="0" cy="-110" r="9"/><path d="M-9,-98 h18 l5,45 h-6 l-3,-30 v73 h-7 v-42 h-2 v42 h-7 v-73 l-3,30 h-6 z"/></g>
+        <text class="scl" x="500" y="425">ORANG 1.7 m</text>
+        <path d="M600,332 V432" stroke="#e0a13a" stroke-width="2.5" stroke-dasharray="6 5" marker-start="url(#dimA)" marker-end="url(#dimA)"/>
+        <text class="scl" x="612" y="390" style="fill:#e0a13a;text-anchor:start">+1.5 m</text>
+      </g>
+      <!-- 2: house -->
+      <g class="f">
+        <g transform="translate(60,330)">
+          <rect x="0" y="-210" width="280" height="210" fill="#d9cfb2" stroke="#2b2a22" stroke-width="3"/>
+          <path d="M-20,-210 L140,-300 L300,-210 Z" fill="#a4442f" stroke="#2b2a22" stroke-width="3"/>
+          <rect x="40" y="-120" width="60" height="120" fill="#7b5a3a"/><rect x="160" y="-150" width="80" height="60" fill="#8fbcea" stroke="#2b2a22" stroke-width="2"/></g>
+        <text class="scl" x="200" y="364" style="font-size:24px">RUMAH TERES 1 TINGKAT</text>
+        <path d="M30,120 V330" stroke="#ece2c6" stroke-width="2" marker-start="url(#dimA)" marker-end="url(#dimA)"/>
+        <text class="scl" x="22" y="230" text-anchor="end" transform="rotate(-90 22 230)">±3 m</text>
+        <rect x="441" y="344" width="280" height="210" fill="none" stroke="#e0a13a" stroke-width="3" stroke-dasharray="10 7"/>
+        <text class="scl" x="200" y="392" style="fill:#e0a13a">→ 1 tingkat rumah muat di dalam parit!</text>
+      </g>
+      <!-- 3: Myvi -->
+      <g class="f">
+        <g transform="translate(860,330)">
+          <path d="M0,-28 Q0,-52 30,-56 L70,-60 Q105,-105 150,-105 L205,-104 Q240,-100 262,-62 Q273,-58 273,-40 L273,-22 Q273,-14 265,-14 L8,-14 Q0,-14 0,-22 Z" fill="#c4473a" stroke="#2b2a22" stroke-width="3"/>
+          <path d="M82,-62 Q110,-96 148,-97 L150,-62 Z M160,-97 L205,-96 Q228,-92 244,-62 L160,-62 Z" fill="#cfe3f5"/>
+          <circle cx="58" cy="-14" r="20" fill="#1b1a12"/><circle cx="58" cy="-14" r="8" fill="#a8ad94"/>
+          <circle cx="218" cy="-14" r="20" fill="#1b1a12"/><circle cx="218" cy="-14" r="8" fill="#a8ad94"/></g>
+        <path d="M860,346 H1133" stroke="#ece2c6" stroke-width="2" marker-start="url(#dimA)" marker-end="url(#dimA)"/>
+        <text class="scl" x="996" y="372">PERODUA MYVI ≈ 3.9 m</text>
+        <text class="scl" x="996" y="398" style="fill:#e0a13a">parit lebih lebar!</text>
+      </g>
+    </svg>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div class="card f" style="padding:16px 20px"><h3 style="margin-bottom:4px">Dalam ≈ 3.2 m</h3><p style="font-size:24px;margin:0">≈ setinggi <b class="hl">satu tingkat rumah teres</b> — hampir <b>2×</b> tinggi orang dewasa. Musuh yang jatuh tidak boleh memanjat keluar dengan mudah.</p></div>
+      <div class="card f" style="padding:16px 20px"><h3 style="margin-bottom:4px">Lebar ≈ 4.6 m</h3><p style="font-size:24px;margin:0">Lebih panjang daripada <b class="hl">sebuah Perodua Myvi</b> (≈ 3.9 m) — kuda sukar melompat dengan penunggang bersenjata.</p></div>
+      <div class="card f" style="padding:16px 20px"><h3 style="margin-bottom:4px">Panjang ≈ 2.5 – 5.5 km</h3>
+        <p style="font-size:24px;margin:0 0 8px">≈ <b class="hl">6 hingga 12 Menara Berkembar Petronas</b> (452 m) dibaringkan hujung ke hujung.</p>
+        <svg viewBox="0 0 540 70" width="100%"><g transform="translate(10,0)" fill="#c9b98b" stroke="#c9b98b" stroke-width="2"><path d="M4,66 V22 L8,14 V4 L10,0 L12,4 V14 L16,22 V66 Z"/><path d="M20,66 V22 L24,14 V4 L26,0 L28,4 V14 L32,22 V66 Z"/><path d="M16,40 H20" /></g><g transform="translate(54,0)" fill="#c9b98b" stroke="#c9b98b" stroke-width="2"><path d="M4,66 V22 L8,14 V4 L10,0 L12,4 V14 L16,22 V66 Z"/><path d="M20,66 V22 L24,14 V4 L26,0 L28,4 V14 L32,22 V66 Z"/><path d="M16,40 H20" /></g><g transform="translate(98,0)" fill="#c9b98b" stroke="#c9b98b" stroke-width="2"><path d="M4,66 V22 L8,14 V4 L10,0 L12,4 V14 L16,22 V66 Z"/><path d="M20,66 V22 L24,14 V4 L26,0 L28,4 V14 L32,22 V66 Z"/><path d="M16,40 H20" /></g><g transform="translate(142,0)" fill="#c9b98b" stroke="#c9b98b" stroke-width="2"><path d="M4,66 V22 L8,14 V4 L10,0 L12,4 V14 L16,22 V66 Z"/><path d="M20,66 V22 L24,14 V4 L26,0 L28,4 V14 L32,22 V66 Z"/><path d="M16,40 H20" /></g><g transform="translate(186,0)" fill="#c9b98b" stroke="#c9b98b" stroke-width="2"><path d="M4,66 V22 L8,14 V4 L10,0 L12,4 V14 L16,22 V66 Z"/><path d="M20,66 V22 L24,14 V4 L26,0 L28,4 V14 L32,22 V66 Z"/><path d="M16,40 H20" /></g><g transform="translate(230,0)" fill="#c9b98b" stroke="#c9b98b" stroke-width="2"><path d="M4,66 V22 L8,14 V4 L10,0 L12,4 V14 L16,22 V66 Z"/><path d="M20,66 V22 L24,14 V4 L26,0 L28,4 V14 L32,22 V66 Z"/><path d="M16,40 H20" /></g><g transform="translate(274,0)" fill="none" stroke="#c9b98b" stroke-width="2"><path d="M4,66 V22 L8,14 V4 L10,0 L12,4 V14 L16,22 V66 Z"/><path d="M20,66 V22 L24,14 V4 L26,0 L28,4 V14 L32,22 V66 Z"/><path d="M16,40 H20" /></g><g transform="translate(318,0)" fill="none" stroke="#c9b98b" stroke-width="2"><path d="M4,66 V22 L8,14 V4 L10,0 L12,4 V14 L16,22 V66 Z"/><path d="M20,66 V22 L24,14 V4 L26,0 L28,4 V14 L32,22 V66 Z"/><path d="M16,40 H20" /></g><g transform="translate(362,0)" fill="none" stroke="#c9b98b" stroke-width="2"><path d="M4,66 V22 L8,14 V4 L10,0 L12,4 V14 L16,22 V66 Z"/><path d="M20,66 V22 L24,14 V4 L26,0 L28,4 V14 L32,22 V66 Z"/><path d="M16,40 H20" /></g><g transform="translate(406,0)" fill="none" stroke="#c9b98b" stroke-width="2"><path d="M4,66 V22 L8,14 V4 L10,0 L12,4 V14 L16,22 V66 Z"/><path d="M20,66 V22 L24,14 V4 L26,0 L28,4 V14 L32,22 V66 Z"/><path d="M16,40 H20" /></g><g transform="translate(450,0)" fill="none" stroke="#c9b98b" stroke-width="2"><path d="M4,66 V22 L8,14 V4 L10,0 L12,4 V14 L16,22 V66 Z"/><path d="M20,66 V22 L24,14 V4 L26,0 L28,4 V14 L32,22 V66 Z"/><path d="M16,40 H20" /></g><g transform="translate(494,0)" fill="none" stroke="#c9b98b" stroke-width="2"><path d="M4,66 V22 L8,14 V4 L10,0 L12,4 V14 L16,22 V66 Z"/><path d="M20,66 V22 L24,14 V4 L26,0 L28,4 V14 L32,22 V66 Z"/><path d="M16,40 H20" /></g></svg></div>
+      <p class="notebox f" style="margin:0;font-size:20px">Ukuran parit ialah anggaran ahli sirah <span class="web">anggaran</span> · bandingan untuk gambaran sahaja.</p>
+    </div>
   </div>
 </section>
 
@@ -887,7 +953,8 @@ svg .ov.on.out.keep{opacity:.15;transition:opacity 2.4s}
       <p style="font-size:21px">• Al-Quran, Surah Al-Ahzab 33:9 — angin ribut & tentera yang tidak kelihatan (quran.com, tafsir Ibn Kathir)<br>
       • Sahih Muslim no. 1788 — misi Huzaifah bin Al-Yaman pada malam sejuk (sunnah.com)<br>
       • Tempoh menggali parit ±6 hari — riwayat sirah (rujukan umum sejarah)<br>
-      • Ukuran parit (±5000 × 9 hasta ≈ 5.5 km × 4.6 m, dalam ≈ 3.2 m) — anggaran Dr Akram Diya' Al-Umari & Dr Syauqi Abu Khalil, <i>Atlas Hadith Nabawi</i></p></div>
+      • Ukuran parit — anggaran Dr Akram Diya' Al-Umari (5000 × 9 hasta) & Dr Syauqi Abu Khalil, <i>Atlas Hadith Nabawi</i> (5544 m × 4.62 m × 3.23 m)<br>
+      • Bandingan skala: Menara Berkembar Petronas 452 m; Perodua Myvi ≈ 3.9 m panjang</p></div>
   </div>
 </section>
 
@@ -1114,7 +1181,7 @@ OV.ov2b = () => MK +
  ov(4, parit()) +
  `<g class="ov" data-s="4" data-off="5">${callout(430,600,'PARIT DIGALI DI UTARA','',26)}</g>` +
  `<g class="ov" data-s="5" data-off="6">${callout(430,600,['10 ORANG = 40 HASTA','± 6 HARI SIAP'],'blue',26)}</g>` +
- ov(6, callout(430,600,['PANJANG ≈ 5.5 KM (±5000 HASTA)','LEBAR ≈ 4.6 M (±9 HASTA)','DALAM ≈ 3.2 M'],'blue',24));
+ ov(6, callout(430,600,['PANJANG ≈ 2.5–5.5 KM','LEBAR ≈ 4.6 M (±9 HASTA)','DALAM ≈ 3.2 M'],'blue',24));
 
 OV.ov2c = () => MK +
  ov(1, QZ() + ring(850,1300,40) + callout(820,1150,'PERJANJIAN ✓','green',24)) +
