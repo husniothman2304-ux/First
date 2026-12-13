@@ -538,6 +538,26 @@ svg .big-num text,svg .lb.big-num text{font-family:"Cinzel";font-weight:700}
 #sky .rays{opacity:.8}
 body.lite #sky .rays,body.lite #sky .fog{animation:none}
 body.lite .card,body.lite .quote,body.lite .node,body.lite .roster,body.lite .tl .ev,body.lite ol.steplist li{-webkit-backdrop-filter:none;backdrop-filter:none;background-color:rgba(24,31,29,.82)}
+/* thinner map strokes so tribe names stay readable */
+svg .route{stroke-width:3.2}
+svg .route.r-ag{stroke-width:3;stroke-dasharray:2 8}
+.mapview[data-map=arabia] svg .route{stroke-width:2}
+.mapview[data-map=arabia] svg .route.r-ag{stroke-width:2}
+.mapview[data-map=arabia] svg .ring{stroke-width:1.6}
+.mapview[data-map=arabia] svg .encircle{stroke-width:2.4}
+svg .ring{stroke-width:2.5}
+svg .encircle{stroke-width:3;stroke-dasharray:12 9}
+svg .paritHot{stroke-width:8;opacity:.9}
+svg .volley{stroke-width:2.4}
+svg .wind{stroke-width:3.5}
+svg .xmark{stroke-width:5}
+svg .glowG{stroke-width:3;fill:rgba(127,176,105,.22)}
+svg .glowR{stroke-width:3}
+svg .marchA,svg .marchB{stroke-width:3}
+svg .kmline{fill:none;stroke:#7a5a12;stroke-width:2;stroke-dasharray:3 6}
+svg .callout.km rect{fill:rgba(250,240,210,.92);stroke:#7a5a12;stroke-width:1.5}
+svg .lb.callout.km text{fill:#3b2c08}
+@keyframes pulse{0%{stroke-opacity:.9;stroke-width:2.5}100%{stroke-opacity:0;stroke-width:.5}}
 </style></head><body>
 <div id="viewport"><div id="stage">
 <div id="sky">
@@ -1304,15 +1324,17 @@ const callout=(x,y,lines,col='',fs=22)=>{ if(!Array.isArray(lines)) lines=[lines
   return `<g class="lb callout ${col}" data-x="${x}" data-y="${y}" data-r="0"><rect x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="4"/><text x="${x}" y="${y-h/2+7+fs*0.9}" style="font-size:${fs}px">${lines.map((l,i)=>`<tspan x="${x}" dy="${i?lh:0}">${l}</tspan>`).join('')}</text></g>`; };
 const bignum=(x,y,t,fs=64)=>`<g class="lb big-num" data-x="${x}" data-y="${y}" data-r="0"><text x="${x}" y="${y}" style="font-size:${fs}px">${t}</text></g>`;
 const xm=(x,y,s=18)=>`<path class="xmark" d="M${x-s},${y-s} L${x+s},${y+s} M${x+s},${y-s} L${x-s},${y+s}"/>`;
+const km=(x,y,t,fs=15)=>callout(x,y,'↔ '+t,'km',fs);
 const sc=(x,y,k,inner)=>`<g transform="translate(${x},${y}) scale(${k}) translate(${-x},${-y})">${inner}</g>`;
 const MK=`<defs>
- <marker id="arR" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b5352b"/></marker>
- <marker id="arA" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c98a12"/></marker>
- <marker id="arB" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/></marker></defs>`;
+ <marker id="arR" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#b5352b"/></marker>
+ <marker id="arA" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c98a12"/></marker>
+ <marker id="arB" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2f6db5"/></marker></defs>`;
 
 /* ---- Peta Arab: bagaimana pakatan dibentuk (Bani ke Bani) ---- */
 OV.ov1 = () => MK +
  ov(1, ring(368,295,20) + route('M362,308 C290,400 290,520 352,592','r-ag','arA')) +
+ `<g class="ov" data-s="1" data-off="6">${km(232,385,'≈ 480 km')}</g>` +
  `<g class="ov" data-s="1" data-off="4">${callout(215,262,['20 PEMIMPIN','BANI NADHIR'],'red',19)}${callout(212,560,'QURAISY SETUJU ✓','',18)}</g>` +
  ov(2, route('M378,594 C440,540 472,450 484,380','r-ag','arA') + ring(486,365,20)) +
  `<g class="ov" data-s="2" data-off="4">${callout(640,470,'GHATAFAN SETUJU ✓','',18)}</g>` +
@@ -1320,11 +1342,12 @@ OV.ov1 = () => MK +
         `<path class="route draw r-ag" d="M486,365 L${x},${y}"/>`+ring(x,y,13)).join('') + ring(365,604,20)) +
  `<g class="ov" data-s="3" data-off="4">${callout(214,668,['KINANAH &','TIHAMAH'],'',17)}${callout(650,470,['ASAD · FAZARAH · MURRAH','ASYJA\' · SULAIM'],'',17)}</g>` +
  ov(4, sc(528,636,.7,unit(528,636,'h','QURAISY · 4000','Abu Sufian'))
-      + ring(338,588,10) + callout(205,500,['MAR AZ-ZAHRAN','+ BANI SULAIM'],'',16)
+      + ring(338,588,10) + callout(196,545,['MAR AZ-ZAHRAN','+ BANI SULAIM'],'',15)
       + route('M358,598 C346,592 338,590 336,584 C318,520 318,452 345,396','r-en','arR')) +
+ `<g class="ov" data-s="4" data-off="6">${callout(196,462,['↔ MEKAH–MADINAH','≈ 340 km'],'km',14)}${km(244,640,'≈ 25 km',13)}</g>` +
  ov(5, route('M494,407 C450,420 400,402 368,386','r-en','arR') + route('M534,396 C480,380 420,382 372,380','r-en','arR')
       + route('M580,382 C500,350 420,358 372,374','r-en','arR') + route('M497,318 C450,330 400,350 366,368','r-en','arR')
-      + sc(600,478,.7,unit(600,478,'h','GHATAFAN · 6000','Fazarah · Murrah · Asyja\' · Asad'))) +
+      + sc(600,478,.7,unit(600,478,'h','GHATAFAN · 6000','Fazarah · Murrah · Asyja\' · Asad')) + km(600,548,'NAJD → MADINAH ±100 km',14)) +
  ov(6, `<ellipse class="encircle" cx="352" cy="384" rx="62" ry="54"/>` + bignum(190,392,'10 000',50));
 
 /* ---- Peta Madinah: parit Salman ---- */
@@ -1349,7 +1372,7 @@ OV.ov2b = () => MK +
  ov(6, callout(430,600,['PANJANG ≈ 2.5–5.5 KM','LEBAR ≈ 4.6 M (±9 HASTA)','DALAM ≈ 3.2 M'],'blue',24));
 
 OV.ov2c = () => MK +
- ov(1, QZ() + ring(850,1300,40) + callout(820,1150,'PERJANJIAN ✓','green',24)) +
+ ov(1, QZ() + ring(850,1300,40) + callout(820,1150,'PERJANJIAN ✓','green',24) + `<path class="kmline" d="M500,1095 L820,1290"/>` + km(680,1250,'± 3–5 km',26)) +
  ov(2, `<path class="paritHot" d="${PARIT1}"/><path class="paritHot" d="${PARIT2}"/>` + M()
       + route('M410,900 L410,640','r-fr','arB') + callout(410,600,'BARISAN HADAPAN ▲','blue',22)
       + route('M800,1280 C700,1200 600,1150 540,1110','r-ag','arA') + callout(650,1330,'BELAKANG ▼','',22)) +
@@ -1357,17 +1380,19 @@ OV.ov2c = () => MK +
 
 /* ---- Peta Madinah: kronologi D-Day ---- */
 OV.ov4c = () => MK +
- ov(1, route('M170,1590 C115,1300 95,1000 100,700 C102,520 104,380 112,300','r-en','arR') + Q()
-      + callout(250,175,['MAJMA\' AL-ASYAL','AL-JURF & ZAGHABAH'],'red',19)) +
- ov(2, route('M1000,470 C980,462 960,452 940,446','r-en','arR') + G() + callout(880,330,'BERHAMPIRAN UHUD','red',19)) +
- ov(3, parit() + M()) +
- ov(4, `<path class="encircle" d="M150,330 C350,420 650,440 900,500"/>` + callout(520,560,['TERKEJUT! PARIT','→ PENGEPUNGAN'],'red',24)) +
- ov(5, `<path class="volley" d="M330,900 L300,700"/><path class="volley" d="M410,900 L410,690"/><path class="volley" d="M490,900 L540,700"/>`
-      + callout(420,650,'HUJAN PANAH','blue',22)) +
- ov(6, route('M330,560 C360,680 400,760 420,850','r-en','arR') + xm(422,860,20) + ring(422,860,30)
-      + callout(640,700,['ALI vs AMR BIN ABD WUD','AMR TERBUNUH'],'',22)) +
- ov(7, callout(560,1210,['BERHARI-HARI BERTAHAN','ASAR SELEPAS MAGHRIB'],'',22)) +
- ov(8, callout(450,1440,['6 ORANG ISLAM SYAHID','10 ORANG KAFIR TERBUNUH'],'red',24));
+ ov(1, route('M170,1590 C115,1300 95,1000 100,700 C102,520 104,380 112,300','r-en','arR') + Q()) +
+ `<g class="ov" data-s="1" data-off="3">${callout(250,175,['MAJMA\' AL-ASYAL','AL-JURF & ZAGHABAH'],'red',22)}</g>` +
+ ov(2, route('M1000,470 C980,462 960,452 940,446','r-en','arR') + G()) +
+ `<g class="ov" data-s="2" data-off="3">${callout(860,330,'BERHAMPIRAN UHUD','red',22)}</g>` +
+ ov(3, parit() + M() + `<path class="kmline" d="M470,1040 L310,520"/><path class="kmline" d="M478,1100 L530,1350"/>` + km(290,520,'UHUD ≈ 4 km',26) + km(660,1230,'QUBA ≈ 3 km',26)) +
+ ov(4, `<path class="encircle" d="M150,330 C350,420 650,440 900,500"/>`) +
+ `<g class="ov" data-s="4" data-off="5">${callout(560,600,['TERKEJUT! PARIT','→ PENGEPUNGAN'],'red',26)}</g>` +
+ ov(5, `<path class="volley" d="M330,900 L300,700"/><path class="volley" d="M410,900 L410,690"/><path class="volley" d="M490,900 L540,700"/>`) +
+ `<g class="ov" data-s="5" data-off="6">${callout(560,650,'HUJAN PANAH','blue',26)}</g>` +
+ ov(6, route('M330,560 C360,680 400,760 420,850','r-en','arR') + xm(422,860,20) + ring(422,860,30)) +
+ `<g class="ov" data-s="6" data-off="7">${callout(640,700,['ALI vs AMR BIN ABD WUD','AMR TERBUNUH'],'',26)}</g>` +
+ `<g class="ov" data-s="7" data-off="8">${callout(560,1210,['BERHARI-HARI BERTAHAN','ASAR SELEPAS MAGHRIB'],'',26)}</g>` +
+ ov(8, callout(450,1440,['6 ORANG ISLAM SYAHID','10 ORANG KAFIR TERBUNUH'],'red',26));
 
 /* ---- Peta Madinah: dihimpit dua arah ---- */
 OV.ov5b = () => MK +
@@ -1467,7 +1492,7 @@ function buildMaps(){
     const M=MAPS[mv.dataset.map]; const inner=M.build(); const ovs=mv.dataset.ov&&OV[mv.dataset.ov]?OV[mv.dataset.ov]():'';
     mv.innerHTML=`<div class="mv"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${M.w} ${M.h}" width="${M.w}" height="${M.h}">${inner}<g class="ovs">${ovs}</g></svg></div>`;
     { const svg=$('svg',mv), top=document.createElementNS('http://www.w3.org/2000/svg','g'); top.setAttribute('class','labels-top');
-      [...svg.children].filter(c=>c.matches('g.lb')).forEach(c=>top.appendChild(c)); svg.appendChild(top); }
+      [...svg.children].filter(c=>c.matches('g.lb:not(.water):not(.big)')).forEach(c=>top.appendChild(c)); svg.appendChild(top); }
     const ctl=document.createElement('div'); ctl.className='mapctl';
     ctl.innerHTML=`<button data-a="rl" title="Putar kiri ([)">⟲</button><button data-a="rr" title="Putar kanan (])">⟳</button><div class="deg">0°</div><button data-a="zi" title="Zum masuk (+)">+</button><button data-a="zo" title="Zum keluar (−)">−</button><button data-a="n" title="Utara ke atas (R)">N</button>`;
     mv.parentNode.appendChild(ctl);
