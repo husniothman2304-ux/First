@@ -127,6 +127,9 @@ export const SURFACES = {
   },
 };
 
+// How far the pattern goes down into a tag whose face is P mm high.
+export const reliefDepth = (surface, P) => Math.min(SURFACES[surface].depth, P * 0.42);
+
 // ── Outline ─────────────────────────────────────────────────
 export function makeOutline({ shape, size, ring }) {
   const [L, B] = SHAPES[shape].sizes[size];
@@ -264,7 +267,7 @@ function facets(outline, key, P, depth) {
 // Returns { pos, nor } for the top and sides, plus the outline loops for the back.
 export function buildPlate(outline, { surface, shape, size, ring, top: P }) {
   const S = SURFACES[surface];
-  const depth = Math.min(S.depth, P * 0.42);
+  const depth = reliefDepth(surface, P);
   const { d, box: [x0, y0, x1, y1] } = outline;
   const pos = [], nor = [];
   const next = new Map(), pointAt = new Map(); // cut edges, chained into loops afterwards
@@ -416,6 +419,26 @@ export function textPolys(font, text) {
   let a = Infinity, b = Infinity, c = -Infinity, e = -Infinity;
   for (const s of shapes) for (const [px2, py2] of s.outer) { a = Math.min(a, px2); b = Math.min(b, py2); c = Math.max(c, px2); e = Math.max(e, py2); }
   return { shapes, box: [a, b, c, e] };
+}
+
+// One raised letter with a softly rounded edge. Rounding can tangle tiny corners, so the
+// top face is measured and the edge made smaller until it comes out right.
+export function extrudeLetter(T, { outer, holes }, height) {
+  const len = (p) => p.reduce((s, a, i) => { const b = p[(i + 1) % p.length]; return s + Math.hypot(b[0] - a[0], b[1] - a[1]); }, 0);
+  const full = Math.abs(area(outer)) - holes.reduce((s, h) => s + Math.abs(area(h)), 0);
+  const edge = [outer, ...holes].reduce((s, p) => s + len(p), 0);
+  const pts = (p) => p.map(([x, y]) => new T.Vector2(x, y));
+  for (const bev of [0.12, 0.08, 0.05, 0.025, 0]) {
+    const s = new T.Shape(pts(outer));
+    s.holes = holes.map((h) => new T.Path(pts(h)));
+    const g = new T.ExtrudeGeometry(s, { depth: height - bev, bevelEnabled: bev > 0, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 2, curveSegments: 1 });
+    const p = g.attributes.position.array, { start, count } = g.groups[0];
+    let top = 0;
+    for (let i = start * 3; i < (start + count) * 3; i += 9) top += Math.abs((p[i + 3] - p[i]) * (p[i + 7] - p[i + 1]) - (p[i + 6] - p[i]) * (p[i + 4] - p[i + 1])) / 4;
+    if (!bev || Math.abs(top - (full - edge * bev)) < full * 0.025) { g.userData.bevel = bev; return g; }
+    g.dispose();
+  }
+  return null;
 }
 
 // Biggest size and best place for one or two lines, clear of the edge and the ring hole.

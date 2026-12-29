@@ -2,10 +2,11 @@
 // Shapes, surfaces and letters come from keychain-shape.js; the 3D library
 // (assets/vendor/keychain3d.js) is only downloaded when this page is opened.
 import { $, $$, esc, icon, toast, debounce } from './ui.js';
-import { SHAPES, SURFACES, LETTER_H, makeOutline, buildPlate, textPolys, fitLines } from './keychain-shape.js';
+import { SHAPES, SURFACES, LETTER_H, makeOutline, buildPlate, textPolys, extrudeLetter, fitLines } from './keychain-shape.js';
 
 // ── What can be chosen ──────────────────────────────────────
-// EDIT ME: filament colours. stock: true = on the shelf now; the rest are "on request".
+// Filament colours. stock: true = open from the start; the rest start locked.
+// The owner locks and unlocks them on the Products page (Manage colours).
 export const COLOURS = {
   black: { label: 'Black', hex: '#101113', stock: true },
   red: { label: 'Fire engine red', hex: '#cc0d14', stock: true },
@@ -18,6 +19,11 @@ export const COLOURS = {
   orange: { label: 'Orange', hex: '#f26a1b' },
   purple: { label: 'Purple', hex: '#6b35b0' },
 };
+
+// Which colours are open: the owner's choices (saved in site/products) win over stock.
+let shop = {};
+export const setShop = (s) => { shop = (s && s.colours) || {}; };
+export const isOpen = (k) => (typeof shop[k] === 'boolean' ? shop[k] : !!COLOURS[k].stock);
 
 export const FONTS = {
   sport: { label: 'Bold italic', file: 'poppins-italic', style: 'italic' },
@@ -33,24 +39,31 @@ export const FONTS = {
   classic: { label: 'Classic', file: 'playfair' },
   stencil: { label: 'Stencil', file: 'black-ops-one' },
   pixel: { label: 'Pixel', file: 'press-start-2p' },
+  // Special edition: my own lettering, see tools/johor-font.mjs
+  johor: { label: 'Johor', file: 'johor', ext: 'otf', special: true },
 };
 
-const SIZES = { s: 'Small', m: 'Medium', l: 'Large' };
-const RINGS = { hole: 'Hole in the tag', loop: 'Loop outside' };
+export const fontUrl = (f) => new URL(`../fonts/keychain/${f.file}.${f.ext || 'woff'}`, import.meta.url).href;
+export const isSpecial = (d) => !!FONTS[d.font].special;
+// The font of line 0 or 1: a special edition can keep line 1 in Bold italic, like the printed tag.
+export const fontOf = (d, i) => (isSpecial(d) && d.johor === 'two' && i === 0 && d.text2.trim() ? 'sport' : d.font);
+
+export const SIZES = { s: 'Small', m: 'Medium', l: 'Large' };
+export const RINGS = { hole: 'Hole in the tag', loop: 'Loop outside' };
 const THICK = { min: 3, max: 8, step: 0.5 };
 const MAX_CHARS = 16;
 
 const DEFAULT = {
   text: 'Lost ???', text2: '@yourname', font: 'sport', shape: 'rect', size: 'm', thick: 4,
-  surface: 'lowpoly', ring: 'hole', ink: 'red', base: 'black',
+  surface: 'lowpoly', ring: 'hole', johor: 'two', ink: 'red', base: 'black',
 };
-const PARAMS = { text: 't', text2: 'u', font: 'f', shape: 's', size: 'z', thick: 'h', surface: 'x', ring: 'r', ink: 'c', base: 'b' };
-const CHOICES = { font: FONTS, shape: SHAPES, size: SIZES, surface: SURFACES, ring: RINGS, ink: COLOURS, base: COLOURS };
+const PARAMS = { text: 't', text2: 'u', font: 'f', shape: 's', size: 'z', thick: 'h', surface: 'x', ring: 'r', johor: 'j', ink: 'c', base: 'b' };
+const CHOICES = { font: FONTS, shape: SHAPES, size: SIZES, surface: SURFACES, ring: RINGS, johor: { two: 1, both: 1 }, ink: COLOURS, base: COLOURS };
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
 // A design lives in the page address, so a link opens exactly the same keychain.
-function readDesign(arg) {
+export function readDesign(arg) {
   const d = { ...DEFAULT };
   const i = arg.indexOf('?');
   if (i < 0) return d;
@@ -66,28 +79,30 @@ function readDesign(arg) {
 }
 const designHash = (d) =>
   `#/products/keychain?${new URLSearchParams(Object.entries(PARAMS).map(([k, p]) => [p, String(d[k])]))}`;
-const designUrl = (d) => `${location.origin}${location.pathname}${designHash(d)}`;
+export const designUrl = (d) => `${location.origin}${location.pathname}${designHash(d)}`;
 
-const mm = (n) => String(Math.round(n * 10) / 10);
-function dimensions(d) {
+export const mm = (n) => String(Math.round(n * 10) / 10);
+export function dimensions(d) {
   const [w, h] = SHAPES[d.shape].sizes[d.size];
   return d.shape === 'circle' ? `Ø${mm(w)} × ${mm(d.thick)} mm` : `${mm(w)} × ${mm(h)} × ${mm(d.thick)} mm`;
 }
-const colourName = (k) => `${COLOURS[k].label}${COLOURS[k].stock ? '' : ' (on request)'}`;
+export const colourName = (k) => COLOURS[k].label;
 
-function orderText(d, missing) {
-  const words = [d.text.trim(), d.text2.trim()].filter(Boolean).map((w) => `"${w}"`).join(' / ') || '(no words)';
+// The design as label / value rows: used by the order form, the chat message and the order sheet.
+export function specRows(d) {
+  const words = [d.text, d.text2].map((t) => t.replace(/\s+/g, ' ').trim());
+  const font = (i) => FONTS[fontOf(d, i)].label;
   return [
-    'Hi! I would like to order this keychain:',
-    `Words: ${words}`,
-    `Font: ${FONTS[d.font].label}${missing ? ` (it has no ${missing})` : ''}`,
-    `Shape: ${SHAPES[d.shape].label}, ${SIZES[d.size].toLowerCase()} (${dimensions(d)})`,
-    `Surface: ${SURFACES[d.surface].label}`,
-    `Key ring: ${RINGS[d.ring].toLowerCase()}`,
-    `Words colour: ${colourName(d.ink)}`,
-    `Base colour: ${colourName(d.base)}`,
-    `See it in 3D: ${designUrl(d)}`,
-  ].join('\n');
+    ['Edition', isSpecial(d) ? 'Special edition (Johor lettering)' : 'Standard'],
+    ...(words[0] ? [['Line 1', `${words[0]}  (${font(0)})`]] : []),
+    ...(words[1] ? [['Line 2', `${words[1]}  (${font(1)})`]] : []),
+    ['Shape', `${SHAPES[d.shape].label}, ${SIZES[d.size].toLowerCase()}`],
+    ['Size', dimensions(d)],
+    ['Surface', SURFACES[d.surface].label],
+    ['Words colour', colourName(d.ink)],
+    ['Base colour', colourName(d.base)],
+    ['Key ring', RINGS[d.ring]],
+  ];
 }
 
 // ── Page ────────────────────────────────────────────────────
@@ -101,14 +116,39 @@ const shapeIcon = {
 };
 
 function swatches(group, value) {
-  const row = (list) => list.map(([k, c]) =>
-    `<button type="button" class="kc-swatch" data-k="${group}" data-v="${k}" aria-pressed="${k === value}" aria-label="${esc(c.label)}" title="${esc(c.label)}" style="--c:${c.hex}"></button>`).join('');
+  const row = (list) => list.map(([k, c]) => {
+    const open = isOpen(k);
+    return `<button type="button" class="kc-swatch ${open ? '' : 'locked'}" data-k="${group}" data-v="${k}" aria-pressed="${k === value}" aria-disabled="${!open}" aria-label="${esc(c.label)}${open ? '' : ' (locked)'}" title="${esc(c.label)}${open ? '' : ' (not available yet)'}" style="--c:${c.hex}">${open ? '' : icon('lock')}</button>`;
+  }).join('');
   const all = Object.entries(COLOURS);
-  return `<div class="kc-swatches">
-      <div><span class="kc-sub">Ready now</span><div class="kc-dots">${row(all.filter(([, c]) => c.stock))}</div></div>
-      <div><span class="kc-sub">On request</span><div class="kc-dots">${row(all.filter(([, c]) => !c.stock))}</div></div>
-    </div>`;
+  return `<div class="kc-dots">${row(all.filter(([k]) => isOpen(k)))}${row(all.filter(([k]) => !isOpen(k)))}</div>`;
 }
+
+// The 3D preview with its Front / Back / Spin bar. Also used on the order sheet.
+export const stageHTML = () => `
+      <div class="kc-stage glass">
+        <canvas class="kc-canvas" tabindex="0" role="img" aria-label="3D preview of the keychain. Drag to turn it, or use the arrow keys."></canvas>
+        <div class="kc-loading"><div class="spinner"></div></div>
+        <div class="kc-bar">
+          <span class="kc-dims"></span>
+          <span class="kc-views">
+            <button type="button" class="btn sm" data-view="front">Front</button>
+            <button type="button" class="btn sm" data-view="back">Back</button>
+            <button type="button" class="btn sm" data-view="spin" aria-pressed="false">Spin</button>
+          </span>
+        </div>
+      </div>`;
+
+// EDIT ME: the terms visitors agree to before ordering.
+export const TERMS = [
+  'The 3D picture is only a preview. The real keychain can look slightly different in colour, shine and fine detail.',
+  'It is 3D printed, so you will see and feel thin layer lines. That is normal and not a defect.',
+  'Small letters and fine surface patterns can come out softer than they look on screen.',
+  'Your words are printed exactly as you type them, so please check the spelling.',
+  'It is made of PLA plastic, which can soften in high heat. Do not leave it in a hot car.',
+  'Nothing is paid on this website. The price and pickup are agreed in the chat before printing starts.',
+];
+export const termsHTML = () => `<ul class="kc-terms">${TERMS.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
 
 function pageHTML(d, owner) {
   const group = (title, id, body, note = '') => `
@@ -124,28 +164,25 @@ function pageHTML(d, owner) {
       </div>
     </header>
     <section class="kc" aria-label="Keychain designer">
-      <div class="kc-stage glass">
-        <canvas class="kc-canvas" tabindex="0" role="img" aria-label="3D preview of your keychain. Drag to turn it, or use the arrow keys."></canvas>
-        <div class="kc-loading"><div class="spinner"></div></div>
-        <div class="kc-bar">
-          <span class="kc-dims"></span>
-          <span class="kc-views">
-            <button type="button" class="btn sm" data-view="front">Front</button>
-            <button type="button" class="btn sm" data-view="back">Back</button>
-            <button type="button" class="btn sm" data-view="spin" aria-pressed="false">Spin</button>
-          </span>
-        </div>
-      </div>
+      ${stageHTML()}
       <form class="kc-panel glass" autocomplete="off">
         ${group('Words', 'words', `
           <div class="kc-words">
             <label>Line 1<input name="text" maxlength="${MAX_CHARS}" value="${esc(d.text)}" placeholder="Type a name"></label>
             <label>Line 2 <span class="muted">(optional)</span><input name="text2" maxlength="${MAX_CHARS}" value="${esc(d.text2)}" placeholder="Number, @handle…"></label>
           </div>`, '<p class="kc-hint" role="status" hidden></p>')}
-        ${group('Font', 'font', `<div class="kc-fonts">${Object.entries(FONTS).map(([k, f]) =>
-          chip('font', k, `<span class="kc-face" style="font-family:'KC ${f.file}'">Aa</span><small>${f.label}</small>`, k === d.font, 'kc-font')).join('')}</div>`)}
-        ${group('Words colour', 'ink', swatches('ink', d.ink))}
-        ${group('Base colour', 'base', swatches('base', d.base))}
+        ${group('Font', 'font', `<div class="kc-fonts">${Object.entries(FONTS).filter(([, f]) => !f.special).map(([k, f]) =>
+          chip('font', k, `<span class="kc-face" style="font-family:'KC ${f.file}'">Aa</span><small>${f.label}</small>`, k === d.font, 'kc-font')).join('')}</div>`, `
+          <div class="kc-special">
+            <span class="kc-sub">★ Special edition</span>
+            ${chip('font', 'johor', `<span class="kc-face" style="font-family:'KC johor'">Johor</span><small>Hand-drawn slanted lettering</small>`, d.font === 'johor', 'kc-font')}
+            <div class="kc-row kc-johor" hidden>
+              ${chip('johor', 'two', 'Line 2 only', d.johor === 'two')}${chip('johor', 'both', 'Both lines', d.johor === 'both')}
+            </div>
+          </div>`)}
+        ${group('Words colour', 'ink', `<div data-swatches="ink">${swatches('ink', d.ink)}</div>`)}
+        ${group('Base colour', 'base', `<div data-swatches="base">${swatches('base', d.base)}</div>`, owner
+          ? `<button type="button" class="btn sm kc-manage" data-kc="colours">${icon('lock')} Manage colours</button>` : '')}
         ${group('Shape', 'shape', `<div class="kc-row">${Object.entries(SHAPES).map(([k, s]) => chip('shape', k, `${shapeIcon[k]}${s.label}`, k === d.shape)).join('')}</div>`)}
         ${group('Size', 'size', `<div class="kc-row">${Object.entries(SIZES).map(([k, s]) => chip('size', k, `${s}<small data-size="${k}"></small>`, k === d.size)).join('')}</div>`)}
         ${group('Thickness', 'thick', `<input type="range" name="thick" min="${THICK.min}" max="${THICK.max}" step="${THICK.step}" value="${d.thick}" aria-label="Thickness in millimetres">`)}
@@ -156,8 +193,9 @@ function pageHTML(d, owner) {
           ${owner ? '' : `<button type="button" class="btn primary big" data-kc="order">${icon('chat')} Order this keychain</button>`}
           <button type="button" class="btn" data-kc="copy">${icon('link')} Copy design link</button>
           <p class="muted small">${owner
-            ? 'Visitors also get an “Order this keychain” button here. It opens a chat with you, with the design filled in.'
-            : 'Ordering opens a private chat with your design filled in. You agree the price and pickup there. Nothing is paid here.'}</p>
+            ? 'Visitors also get an “Order this keychain” button here. Their orders arrive in your Inbox with a full order sheet.'
+            : 'Ordering sends your design to my private inbox. Nothing is paid here.'}</p>
+          <details class="kc-tc"><summary>Terms and conditions</summary>${termsHTML()}</details>
         </div>
       </form>
     </section>`;
@@ -201,7 +239,7 @@ function drawThumb(canvas, key, plate) {
 const nextFrame = () => new Promise((r) => { setTimeout(r, 0); });
 
 // Mounts the page into el. Returns a function that switches everything off.
-export function mountProducts(el, { arg = '', owner = false, onOrder }) {
+export function mountProducts(el, { arg = '', owner = false, onOrder, onColours }) {
   const d = readDesign(arg);
   let dead = false, view3d = null;
   el.innerHTML = pageHTML(d, owner);
@@ -216,7 +254,7 @@ export function mountProducts(el, { arg = '', owner = false, onOrder }) {
   function labels() {
     $('.kc-dims', root).textContent = dimensions(d);
     const pick = {
-      font: FONTS[d.font].label, ink: colourName(d.ink), base: colourName(d.base), shape: SHAPES[d.shape].label,
+      font: isSpecial(d) ? 'Special edition' : FONTS[d.font].label, ink: colourName(d.ink), base: colourName(d.base), shape: SHAPES[d.shape].label,
       size: dimensions(d), thick: `${mm(d.thick)} mm with the letters`, surface: SURFACES[d.surface].label, ring: RINGS[d.ring],
     };
     for (const [k, v] of Object.entries(pick)) $(`[data-pick="${k}"]`, form).textContent = v;
@@ -224,6 +262,7 @@ export function mountProducts(el, { arg = '', owner = false, onOrder }) {
       const [w, h] = SHAPES[d.shape].sizes[s.dataset.size];
       s.textContent = d.shape === 'circle' ? `Ø${mm(w)} mm` : `${mm(w)} × ${mm(h)} mm`;
     });
+    $('.kc-johor', form).hidden = !isSpecial(d) || !d.text2.trim();
     $$('[data-k]', form).forEach((b) => b.setAttribute('aria-pressed', String(d[b.dataset.k] === b.dataset.v)));
   }
 
@@ -272,7 +311,9 @@ export function mountProducts(el, { arg = '', owner = false, onOrder }) {
   form.addEventListener('click', async (e) => {
     const b = e.target.closest('[data-k]');
     if (b) {
-      if (d[b.dataset.k] === b.dataset.v) return;
+      const { k, v } = b.dataset;
+      if ((k === 'ink' || k === 'base') && !isOpen(v)) { toast(`${COLOURS[v].label} is locked for now. Pick one of the open colours.`, 'info'); return; }
+      if (d[k] === v) return;
       d[b.dataset.k] = b.dataset.v;
       changed(b.dataset.k);
       return;
@@ -280,8 +321,17 @@ export function mountProducts(el, { arg = '', owner = false, onOrder }) {
     const act = e.target.closest('[data-kc]')?.dataset.kc;
     if (act === 'order') {
       if (!d.text.trim() && !d.text2.trim()) { toast('Type the words for your keychain first.', 'info'); $('[name=text]', form).focus(); return; }
+      if (!d.text.trim() && !d.text2.trim()) { toast('Type your words first.', 'info'); return; }
+      if ([d.text, d.text2].some((t) => t.trim().toLowerCase() === '@yourname')) { toast('Change “@yourname” to your own words, or clear it.', 'info', 5000); return; }
+      const shut = [d.ink, d.base].find((k) => !isOpen(k));
+      if (shut) { toast(`${COLOURS[shut].label} is locked for now. Pick another colour to order.`, 'info', 5000); return; }
       writeUrl(); // so Back returns to this design
-      onOrder(orderText(d, view3d?.info.missing));
+      onOrder({ ...d }, view3d);
+    } else if (act === 'colours') {
+      onColours(() => {
+        $$('[data-swatches]', form).forEach((x) => { x.innerHTML = swatches(x.dataset.swatches, d[x.dataset.swatches]); });
+        labels();
+      });
     } else if (act === 'copy') {
       try { await navigator.clipboard.writeText(designUrl(d)); toast('Link copied. It opens this exact design.'); }
       catch { toast('Your browser blocked copying. The page address is the link to this design.', 'info', 5000); }
@@ -291,7 +341,7 @@ export function mountProducts(el, { arg = '', owner = false, onOrder }) {
 
   (async () => {
     try {
-      const T = await import('../vendor/keychain3d.js');
+      const T = await loadEngine();
       if (dead) return;
       const v = createView(T, $('.kc-stage', root));
       view3d = v;
@@ -316,7 +366,7 @@ export function mountProducts(el, { arg = '', owner = false, onOrder }) {
 const fontCache = new Map();
 function loadFont(T, file) {
   if (!fontCache.has(file)) {
-    const p = fetch(new URL(`../fonts/keychain/${file}.woff`, import.meta.url))
+    const p = fetch(fontUrl(Object.values(FONTS).find((f) => f.file === file)))
       .then((r) => { if (!r.ok) throw new Error(`Font ${file}: ${r.status}`); return r.arrayBuffer(); })
       .then((b) => T.opentype.parse(b));
     p.catch(() => fontCache.delete(file));
@@ -325,7 +375,9 @@ function loadFont(T, file) {
   return fontCache.get(file);
 }
 
-function createView(T, stage) {
+export const loadEngine = () => import('../vendor/keychain3d.js');
+
+export function createView(T, stage) {
   const canvas = $('.kc-canvas', stage);
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
@@ -415,7 +467,7 @@ function createView(T, stage) {
 
   api.build = async (d) => {
     const mine = ++job;
-    const font = await loadFont(T, FONTS[d.font].file);
+    const fonts = await Promise.all([0, 1].map((i) => loadFont(T, FONTS[fontOf(d, i)].file)));
     if (mine !== job || dead) return;
     const top = d.thick - LETTER_H;
     const outline = makeOutline(d);
@@ -446,30 +498,33 @@ function createView(T, stage) {
       fitCamera();
     }
 
-    const wk = [pk, d.font, d.text, d.text2].join('|');
+    const wk = [pk, d.font, d.johor, d.text, d.text2].join('|');
     if (wk !== wordsKey) {
       wordsKey = wk;
       const given = [d.text, d.text2].map((t) => t.replace(/\s+/g, ' ').trim());
       const missing = new Set();
-      const lines = given.map((t) => [...t].filter((c) => { const ok = c === ' ' || font.charToGlyphIndex(c) > 0; if (!ok) missing.add(c); return ok; }).join(''))
-        .map((t) => textPolys(font, t)).filter((l) => l.shapes.length);
+      const lines = given.map((t, i) => {
+        const font = fonts[i];
+        const text = [...t].filter((c) => { const ok = c === ' ' || font.charToGlyphIndex(c) > 0; if (!ok) missing.add(c); return ok; }).join('');
+        return { ...textPolys(font, text), text, i, cap: (font.tables.os2 && font.tables.os2.sCapHeight / font.unitsPerEm) || 0.7 };
+      }).filter((l) => l.shapes.length);
       for (const m of [...words.children]) { words.remove(m); m.geometry.dispose(); }
-      const bev = 0.12, z0 = Math.max(0.6, top - 1.9);
-      const capH = (font.tables.os2 && font.tables.os2.sCapHeight / font.unitsPerEm) || 0.7;
+      const z0 = Math.max(0.6, top - 1.9);
+      const fits = [];
       let cap = Infinity;
       if (lines.length) fitLines(outline, lines).forEach((fit, i) => {
         if (!fit.s) return;
-        cap = Math.min(cap, fit.s * capH);
+        cap = Math.min(cap, fit.s * lines[i].cap);
         const [a, b, c, e] = lines[i].box;
+        fits.push({ line: lines[i].i, text: lines[i].text, x: fit.cx, y: fit.cy, w: (c - a) * fit.s, h: (e - b) * fit.s, cap: fit.s * lines[i].cap });
         const map = (p) => p.map(([x, y]) => [(x - (a + c) / 2) * fit.s + fit.cx, (y - (b + e) / 2) * fit.s + fit.cy]);
-        const g = new T.ExtrudeGeometry(lines[i].shapes.map((s) => shapeOf(map(s.outer), s.holes.map(map))), {
-          depth: d.thick - bev - z0, bevelEnabled: true, bevelThickness: bev, bevelSize: bev, bevelOffset: -bev, bevelSegments: 2, curveSegments: 1,
-        });
-        const m = new T.Mesh(g, inkMat);
-        m.position.z = z0; m.castShadow = true; m.receiveShadow = true;
-        words.add(m);
+        for (const s of lines[i].shapes) {
+          const m = new T.Mesh(extrudeLetter(T, { outer: map(s.outer), holes: s.holes.map(map) }, d.thick - z0), inkMat);
+          m.position.z = z0; m.castShadow = true; m.receiveShadow = true;
+          words.add(m);
+        }
       });
-      api.info = { missing: [...missing].join(' '), cap: Number.isFinite(cap) ? cap : 0 };
+      api.info = { missing: [...missing].join(' '), cap: Number.isFinite(cap) ? cap : 0, fits };
     }
     api.colour(d);
   };
@@ -486,13 +541,15 @@ function createView(T, stage) {
     turn.quaternion.premultiply(q.setFromAxisAngle(Y, dx)).premultiply(q.setFromAxisAngle(X, dy)).normalize();
   };
 
-  function fitCamera() {
-    if (!frame) return;
+  const distance = () => {
     const v = Math.tan((camera.fov * Math.PI) / 360), h = v * camera.aspect;
     // Tall enough for the moment the long side swings towards you.
     const tall = Math.max(frame[1], frame[1] * 0.9 + frame[0] * 0.42);
-    const flat = Math.max(frame[0] / h, tall / v) * 1.12 + 6;
-    camera.position.set(0, 0, flat / zoom);
+    return Math.max(frame[0] / h, tall / v) * 1.12 + 6;
+  };
+  function fitCamera() {
+    if (!frame) return;
+    camera.position.set(0, 0, distance() / zoom);
     camera.updateProjectionMatrix();
     draw();
   }
@@ -562,6 +619,20 @@ function createView(T, stage) {
   $$('[data-view]', stage).forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.view === 'spin') setSpin(!spin); else go(b.dataset.view);
   }));
+
+  // Draws one still view into a 2D canvas: used for the order pictures.
+  const STILLS = { ...VIEWS, flat: pose(0, 0), flatBack: pose(0, Math.PI) };
+  api.still = (g, name, x, y, w, h) => {
+    const keep = turn.quaternion.clone();
+    turn.quaternion.copy(STILLS[name]);
+    renderer.setPixelRatio(1); renderer.setSize(w, h, false);
+    camera.aspect = w / h; camera.position.set(0, 0, distance()); camera.updateProjectionMatrix();
+    renderer.render(scene, camera);
+    g.drawImage(canvas, x, y, w, h);
+    turn.quaternion.copy(keep);
+    resize();
+    renderer.render(scene, camera);
+  };
 
   let visible = true;
   const io = new IntersectionObserver(([en]) => { visible = en.isIntersecting; if (visible) draw(); });

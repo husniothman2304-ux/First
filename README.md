@@ -108,11 +108,17 @@ rule in `firestore.rules`, so browsers can't read it.
 ## Products (keychain designer)
 
 Visitors type their words, pick font, colours, shape, size, thickness, surface and ring style, and turn the
-result round in 3D. **Order this keychain** opens the Contact chat with the design written out and a link that
-reopens the same design; nothing is sent until they press Send. Signed in as the owner you see *Copy design link* only.
+result round in 3D. **Order this keychain** opens an order form (picture, details, name, quantity, terms to tick).
+Sending it puts the order, with a picture, into the visitor's private Contact chat.
 
-- **Filament colours:** `COLOURS` at the top of `assets/js/keychain.js`. `stock: true` puts a colour under "Ready now",
-  without it the colour shows under "On request".
+- **Your side:** orders show in your **Inbox** (red badge, and a notification on devices where you turned them on), listed
+  under *Orders* above the chats. Open one for the **order sheet**: 3D model, specification, progress, and *Copy brief* /
+  *Copy picture* to paste into the Claude Code session that models the keychain in SolidCraft.
+- **Filament colours:** signed in, open Products and press **Manage colours**. Tick what you have; the rest show a lock and
+  can't be ordered. Saved in Firestore `site/products`. The list itself is `COLOURS` in `assets/js/keychain.js`.
+- **Terms:** `TERMS` in the same file.
+- **Special edition:** the Johor lettering, `assets/fonts/keychain/johor.otf`, drawn by `tools/johor-font.mjs`.
+- An order is a chat message whose id starts with `order-` (`assets/js/keychain-order.js`); progress is kept in `orders` on the chat.
 - **Fonts:** `FONTS` in the same file, plus a `.woff` in `assets/fonts/keychain/` and an `@font-face` at the end of
   `style.css`. All included fonts are open-licence (see `LICENSES.txt` there).
 - **Sizes and surfaces:** `SHAPES` and `SURFACES` in `assets/js/keychain-shape.js`, in millimetres.

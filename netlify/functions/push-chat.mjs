@@ -26,7 +26,8 @@ export default handle(async (req) => {
   if (!fresh) return json(200, { skipped: 'already sent' });
 
   const r = await sendToOwner({
-    title: `💬 ${String(t.name || 'Someone').slice(0, 60)}`,
+    // Orders from the Products page start with a key (see keychain-order.js).
+    title: `${String(t.lastText).startsWith('🔑') ? '🔑 Order from' : '💬'} ${String(t.name || 'Someone').slice(0, 60)}`,
     body: t.lastText || 'New message',
     url: `#/inbox/${threadId}`,
     tag: `chat-${threadId}`,

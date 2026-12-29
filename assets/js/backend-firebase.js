@@ -8,7 +8,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore, collection, doc, getDoc, getDocs, addDoc, updateDoc, setDoc, deleteDoc,
-  query, where, limit, serverTimestamp, onSnapshot,
+  query, where, limit, serverTimestamp, onSnapshot, documentId, FieldPath,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { FIREBASE_CONFIG } from './config.js';
 import { fitDataUrl } from './ui.js';
@@ -73,6 +73,16 @@ export async function getProfile() {
 
 export async function saveProfile(data) {
   await setDoc(doc(db, 'site', 'profile'), data, { merge: true });
+}
+
+// ── Shop (which keychain colours are unlocked) ──────────────
+export async function getShop() {
+  const s = await getDoc(doc(db, 'site', 'products'));
+  return s.exists() ? s.data() : null;
+}
+
+export async function saveShop(data) {
+  await setDoc(doc(db, 'site', 'products'), data, { merge: true });
 }
 
 // ── Items (projects, notes, blog posts, photos) ─────────────
@@ -228,8 +238,11 @@ export function watchMessages(id, cb) {
     (e) => console.warn(e));
 }
 
-export async function sendChat(id, { from, text = '', image = '', sticker = '' }) {
-  await addDoc(collection(db, 'threads', id, 'msgs'), { from, text, image, sticker, createdAt: serverTimestamp() });
+// msgId is only given for orders ("order-…"), so they can be found again later.
+export async function sendChat(id, { from, text = '', image = '', sticker = '', msgId = '' }) {
+  const msg = { from, text, image, sticker, createdAt: serverTimestamp() };
+  if (msgId) await setDoc(doc(db, 'threads', id, 'msgs', msgId), msg);
+  else await addDoc(collection(db, 'threads', id, 'msgs'), msg);
   await updateDoc(doc(db, 'threads', id), from === 'owner'
     ? { lastAt: serverTimestamp(), lastText: preview({ text, image, sticker }), lastFrom: 'owner', unreadGuest: true }
     : { lastAt: serverTimestamp(), lastText: preview({ text, image, sticker }), lastFrom: 'guest', unreadOwner: true });
@@ -244,6 +257,23 @@ export function watchThreads(cb) {
   return onSnapshot(collection(db, 'threads'),
     (snap) => cb(snap.docs.map(conv).sort((a, b) => b.lastAt - a.lastAt)),
     (e) => console.warn(e));
+}
+
+// ── Orders: chat messages whose id starts with "order-" ─────
+// Their progress is kept on the chat itself, which only the owner may change.
+export async function listOrders(threadId) {
+  const snap = await getDocs(query(collection(db, 'threads', threadId, 'msgs'),
+    where(documentId(), '>=', 'order-'), where(documentId(), '<', 'order.')));
+  return snap.docs.map(conv);
+}
+
+export async function getOrder(threadId, msgId) {
+  const s = await getDoc(doc(db, 'threads', threadId, 'msgs', msgId));
+  return s.exists() ? conv(s) : null;
+}
+
+export async function setOrderStatus(threadId, msgId, status) {
+  await updateDoc(doc(db, 'threads', threadId), new FieldPath('orders', msgId), status);
 }
 
 export async function deleteThread(id) {

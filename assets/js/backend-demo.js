@@ -98,6 +98,9 @@ export async function signOut() {
 export async function getProfile() { return db.profile ? clone(db.profile) : null; }
 export async function saveProfile(data) { db.profile = { ...(db.profile || {}), ...data }; persist(); }
 
+export async function getShop() { return db.shop ? clone(db.shop) : null; }
+export async function saveShop(data) { db.shop = { ...(db.shop || {}), ...data }; persist(); }
+
 // ── Items ───────────────────────────────────────────────────
 export async function listItems(type, { includeDrafts = false } = {}) {
   return clone(Object.values(db.items)
@@ -200,11 +203,11 @@ export async function getThread(id) { return meta(threads()[id]); }
 export function watchThread(id, cb) { return listen(() => cb(meta(threads()[id]))); }
 export function watchMessages(id, cb) { return listen(() => cb(clone((threads()[id] || {}).msgs || []))); }
 
-export async function sendChat(id, { from, text = '', image = '', sticker = '' }) {
+export async function sendChat(id, { from, text = '', image = '', sticker = '', msgId = '' }) {
   const t = threads()[id];
   if (!t) throw new Error('This conversation no longer exists.');
   const now = Date.now();
-  t.msgs.push({ id: newId(), from, text, image, sticker, createdAt: now });
+  t.msgs.push({ id: msgId || newId(), from, text, image, sticker, createdAt: now });
   Object.assign(t, { lastAt: now, lastText: chatPreview({ text, image, sticker }), lastFrom: from });
   if (from === 'owner') t.unreadGuest = true; else t.unreadOwner = true;
   persist();
@@ -222,6 +225,10 @@ export async function markThreadRead(id, who) {
 export function watchThreads(cb) {
   return listen(() => cb(Object.values(threads()).map(meta).sort((a, b) => b.lastAt - a.lastAt)));
 }
+
+export async function listOrders(id) { return clone(((threads()[id] || {}).msgs || []).filter((m) => m.id.startsWith('order-'))); }
+export async function getOrder(id, msgId) { return clone(((threads()[id] || {}).msgs || []).find((m) => m.id === msgId) || null); }
+export async function setOrderStatus(id, msgId, status) { const t = threads()[id]; (t.orders ||= {})[msgId] = status; persist(); emitChats(); }
 
 export async function deleteThread(id) {
   delete threads()[id];

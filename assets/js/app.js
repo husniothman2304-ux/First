@@ -7,7 +7,8 @@ import { CAL_EVENTS } from './calendar-data.js';
 import { DEFAULT_PROFILE } from './config.js';
 import { registerSW, pushStatus, enablePush, disablePush, testPush } from './push.js';
 import { mountStrava, stravaReturnToast } from './strava.js';
-import { mountProducts } from './keychain.js';
+import { mountProducts, setShop } from './keychain.js';
+import { openOrderDialog, openColours, orderCardHTML, parseOrder, mountOrderSheet, validOrderId } from './keychain-order.js';
 import {
   $, $$, esc, md, plain, safeUrl, imgSrc, hasImg, fsImageId, fmtDate, debounce, store, friendlyError,
   icon, toast, openModal, confirmDialog, resizeImage, isImageFile,
@@ -298,7 +299,7 @@ async function refreshUnread() {
 // ── Router ──────────────────────────────────────────────────
 async function route({ keepScroll = false } = {}) {
   const token = ++routeToken;
-  const [seg = '', arg = ''] = location.hash.replace(/^#\/?/, '').split('/');
+  const [seg = '', arg = '', arg2 = ''] = location.hash.replace(/^#\/?/, '').split('/');
   const view = $('#view');
   // Stop live listeners from the previous page (open chats etc.)
   viewCleanups.forEach((fn) => { try { fn(); } catch { /* ignore */ } });
@@ -309,7 +310,7 @@ async function route({ keepScroll = false } = {}) {
     cleanup: (fn) => { if (token !== routeToken) fn(); else viewCleanups.push(fn); },
   };
 
-  setNav(seg === 'p' ? state.nav : seg);
+  setNav(seg === 'p' ? state.nav : seg === 'order' ? 'inbox' : seg);
   if (!keepScroll) {
     window.scrollTo(0, 0);
     view.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
@@ -322,7 +323,8 @@ async function route({ keepScroll = false } = {}) {
     if (!seg) await viewHome(ctx);
     else if (byKey[seg]) await viewSection(ctx, byKey[seg]);
     else if (seg === 'p' && arg) await viewItem(ctx, decodeURIComponent(arg));
-    else if (seg === 'products') viewProducts(ctx, arg);
+    else if (seg === 'products') await viewProducts(ctx, arg);
+    else if (seg === 'order') await viewOrder(ctx, arg, arg2);
     else if (seg === 'calendar') await viewCalendar(ctx);
     else if (seg === 'contact') await viewContact(ctx, arg);
     else if (seg === 'inbox') await viewInbox(ctx, decodeURIComponent(arg));
@@ -588,17 +590,19 @@ const chatStore = {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-// Products: the keychain designer (keychain.js). A finished design waits in the
-// chat's message box; the visitor still has to press Send.
-let chatDraft = '';
-const takeDraft = () => { const t = chatDraft; chatDraft = ''; return t; };
-
-function viewProducts(ctx, arg) {
+// Products: the keychain designer (keychain.js) and its orders (keychain-order.js).
+async function viewProducts(ctx, arg) {
+  // Which colours are unlocked. The page still opens if this is slow or fails.
+  setShop(await Promise.race([api.getShop().catch(() => null), sleep(3000).then(() => null)]));
   if (!render(ctx, '<div class="products"></div>')) return;
   ctx.cleanup(mountProducts($('.products', ctx.view), {
     arg,
     owner: state.owner,
-    onOrder: (text) => { chatDraft = text; location.hash = '#/contact'; },
+    onOrder: (design, view) => openOrderDialog({ design, view, ownerName: state.profile.name, send: placeOrder }),
+    onColours: (done) => openColours({
+      save: async (colours) => { await api.saveShop({ colours }); setShop({ colours }); },
+      done,
+    }),
   }));
 }
 
@@ -674,7 +678,7 @@ async function viewContact(ctx, linkId) {
         <form class="chat-start stack">
           <label>Your name<input name="name" required maxlength="80" autocomplete="name" value="${esc(store.get('commenter-name') || '')}"></label>
           <label>Email <span class="muted">(optional, only ${esc(p.name)} sees it)</span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
-          <label>Message<textarea name="text" required maxlength="4000" rows="4" placeholder="Say hello 👋">${esc(chatDraft)}</textarea></label>
+          <label>Message<textarea name="text" required maxlength="4000" rows="4" placeholder="Say hello 👋"></textarea></label>
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn primary big" type="submit">${icon('chat')} Start chat</button>
         </form>
@@ -697,8 +701,22 @@ async function viewContact(ctx, linkId) {
     </section>`);
   if (!ok) return;
   ctx.cleanup(mountChat($('.chat-mount', ctx.view), {
-    api, threadId: thread.id, me: 'guest', emptyText: `Say hello to ${p.name} 👋`, draft: takeDraft(),
+    api, threadId: thread.id, me: 'guest', emptyText: `Say hello to ${p.name} 👋`,
   }));
+}
+
+// Sends an order into the visitor's private chat, starting one if they don't have it yet.
+async function placeOrder({ id: msgId, name, text, image }) {
+  let id = chatStore.get();
+  if (!id || !(await api.getThread(id))) {
+    id = newThreadId();
+    await api.createThread(id, { name, email: '' });
+    chatStore.set(id);
+    store.set('commenter-name', name);
+    startGuestWatch();
+  }
+  await api.sendChat(id, { from: 'guest', text: text.slice(0, 4000), image, msgId });
+  if (location.hash === '#/contact') route(); else location.hash = '#/contact';
 }
 
 async function startChat(form) {
@@ -714,7 +732,6 @@ async function startChat(form) {
     const id = newThreadId();
     await api.createThread(id, { name: name.slice(0, 80), email: email.slice(0, 120) });
     await api.sendChat(id, { from: 'guest', text: text.slice(0, 4000), image: '', sticker: '' });
-    chatDraft = '';
     chatStore.set(id);
     store.set('commenter-name', name);
   });
@@ -738,6 +755,7 @@ async function viewInbox(ctx, threadId) {
       <p class="muted">Chats with visitors. Open one to reply.</p></div>
       <div class="row"><button class="btn" data-act="push">${icon('bell')} Notifications</button></div>
     </header>
+    <section class="block kc-orders"></section>
     <div class="threads"><div class="loading"><div class="spinner"></div></div></div>
     ${legacy.length ? `
       <section class="block">
@@ -757,9 +775,11 @@ async function viewInbox(ctx, threadId) {
     } catch (e) { console.warn(e); }
   }));
 
+  const showOrders = ordersBox(ctx);
   ctx.cleanup(api.watchThreads((list) => {
     const box = $('.threads', ctx.view);
     if (!box) return;
+    showOrders(list);
     box.innerHTML = list.length ? list.map((t) => `
       <a class="thread glass ${t.unreadOwner ? 'unread' : ''}" href="#/inbox/${esc(t.id)}">
         <span class="avatar sm initials hued" style="--h:${hue(t.name)}" aria-hidden="true">${esc(initials(t.name))}</span>
@@ -792,6 +812,43 @@ function legacyMsgHTML(m) {
         </div>
       </div>
     </details>`;
+}
+
+// Orders from the Products page, newest first, above the chats.
+function ordersBox(ctx) {
+  const cache = new Map(); // chat id → { lastAt, list }
+  let turn = 0;
+  return async (threads) => {
+    const mine = ++turn;
+    await Promise.all(threads.slice(0, 150).map(async (t) => {
+      const c = cache.get(t.id);
+      if (c && c.lastAt === t.lastAt) return;
+      try { cache.set(t.id, { lastAt: t.lastAt, list: (await api.listOrders(t.id)).filter((m) => validOrderId(m.id)).map(parseOrder) }); }
+      catch (e) { console.warn('Could not load orders', e); }
+    }));
+    const box = $('.kc-orders', ctx.view);
+    if (mine !== turn || ctx.stale() || !box) return;
+    const all = threads.flatMap((t) => ((cache.get(t.id) || {}).list || []).map((o) => ({ o, t })));
+    const closed = ({ o, t }) => ['done', 'cancelled'].includes((t.orders || {})[o.id]);
+    all.sort((a, b) => closed(a) - closed(b) || b.o.createdAt - a.o.createdAt);
+    box.innerHTML = all.length ? `
+      <div class="block-head"><h2>${icon('products')} Orders</h2></div>
+      <div class="kc-orderlist">${all.map(({ o, t }) => orderCardHTML(o, t)).join('')}</div>` : '';
+  };
+}
+
+async function viewOrder(ctx, threadId, msgId) {
+  if (!state.owner) {
+    return render(ctx, `<div class="empty glass">${icon('lock', 'xl')}<h2>This page is private</h2>
+      <p class="muted">Only the owner can see orders.</p></div>`);
+  }
+  const ok = validThreadId(threadId) && validOrderId(msgId);
+  const [thread, message] = ok ? await Promise.all([api.getThread(threadId), api.getOrder(threadId, msgId)]) : [];
+  if (!thread || !message) return viewNotFound(ctx);
+  if (!render(ctx, '<div class="order-page"></div>')) return;
+  ctx.cleanup(mountOrderSheet($('.order-page', ctx.view), {
+    message, thread, setStatus: (s) => api.setOrderStatus(threadId, msgId, s),
+  }));
 }
 
 async function viewInboxChat(ctx, threadId) {

@@ -37,7 +37,7 @@ const timeLabel = (ms) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', 
 const DESIGN_LINK = new RegExp(`${esc(location.origin + location.pathname).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}#/products/keychain\\?[\\w%=+&;.*~-]+`, 'g');
 const designLinks = (html) => html.replace(DESIGN_LINK, (u) => `<a href="${u}">Open the design in 3D</a>`);
 
-function bubbleHTML(m, me, isNew) {
+function bubbleHTML(m, me, isNew, threadId) {
   const mine = m.from === me;
   const img = m.image && safeUrl(m.image)
     ? `<img class="chat-img" src="${esc(m.image)}" alt="Photo" loading="lazy">` : '';
@@ -46,26 +46,26 @@ function bubbleHTML(m, me, isNew) {
   const onlySticker = sticker && !img && !text;
   return `
     <div class="chat-row ${mine ? 'mine' : 'theirs'} ${isNew ? 'new' : ''}">
-      <div class="bubble ${onlySticker ? 'bare' : ''} ${img && !text ? 'photo-only' : ''}">${img}${text}${sticker}</div>
+      <div class="bubble ${onlySticker ? 'bare' : ''} ${img && !text ? 'photo-only' : ''}">${img}${text}${sticker}${me === 'owner' && /^order-\w+$/.test(m.id) ? `<a class="btn sm chat-order" href="#/order/${esc(threadId)}/${esc(m.id)}">${icon('products')} Open order sheet</a>` : ''}</div>
       <time>${timeLabel(m.createdAt)}</time>
     </div>`;
 }
 
-function logHTML(list, me, emptyText, seen) {
+function logHTML(list, me, emptyText, seen, threadId) {
   if (!list.length) return `<div class="chat-empty">${esc(emptyText)}</div>`;
   let html = '';
   let lastDay = '';
   for (const m of list) {
     const k = dayKey(m.createdAt);
     if (k !== lastDay) { html += `<div class="chat-day"><span>${dayLabel(m.createdAt)}</span></div>`; lastDay = k; }
-    html += bubbleHTML(m, me, seen && !seen.has(m.id));
+    html += bubbleHTML(m, me, seen && !seen.has(m.id), threadId);
   }
   return html;
 }
 
 // ── Mount ───────────────────────────────────────────────────
 // me: 'guest' or 'owner'. Returns a function that stops listening.
-export function mountChat(el, { api, threadId, me, emptyText = 'Say hello 👋', draft = '' }) {
+export function mountChat(el, { api, threadId, me, emptyText = 'Say hello 👋' }) {
   el.innerHTML = `
     <div class="chat-log" aria-live="polite"><div class="loading"><div class="spinner"></div></div></div>
     <div class="sticker-panel" hidden>
@@ -95,7 +95,7 @@ export function mountChat(el, { api, threadId, me, emptyText = 'Say hello 👋',
   const stopMsgs = api.watchMessages(threadId, (list) => {
     const stick = first || nearBottom() || (list.length > lastCount && list[list.length - 1].from === me);
     // Only messages that arrive while the chat is open get the pop-in animation.
-    log.innerHTML = logHTML(list, me, emptyText, first ? null : seen);
+    log.innerHTML = logHTML(list, me, emptyText, first ? null : seen, threadId);
     list.forEach((m) => seen.add(m.id));
     $$('.chat-img', log).forEach((img) => img.addEventListener('load', () => { if (stick) toBottom(); }, { once: true }));
     if (stick) toBottom();
@@ -132,7 +132,6 @@ export function mountChat(el, { api, threadId, me, emptyText = 'Say hello 👋',
   // Text
   const grow = () => { ta.style.height = 'auto'; ta.style.height = `${Math.min(ta.scrollHeight, 160)}px`; };
   ta.addEventListener('input', grow);
-  if (draft) { ta.value = draft; requestAnimationFrame(grow); }
   ta.addEventListener('keydown', (e) => {
     // Enter sends on keyboards; Shift+Enter makes a new line. On touch screens Enter is a new line.
     if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer: fine)').matches) {
