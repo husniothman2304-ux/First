@@ -8,7 +8,7 @@ import {
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import {
   getFirestore, collection, doc, getDoc, getDocs, addDoc, updateDoc, setDoc, deleteDoc,
-  query, where, limit, serverTimestamp, onSnapshot, documentId, FieldPath,
+  query, where, limit, serverTimestamp, onSnapshot, writeBatch, documentId, FieldPath,
 } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 import { FIREBASE_CONFIG } from './config.js';
 import { fitDataUrl } from './ui.js';
@@ -75,7 +75,7 @@ export async function saveProfile(data) {
   await setDoc(doc(db, 'site', 'profile'), data, { merge: true });
 }
 
-// ── Shop (which keychain colours are unlocked) ──────────────
+// ── Shop (keychain colours, price, delivery, payment QR) ──────────────
 export async function getShop() {
   const s = await getDoc(doc(db, 'site', 'products'));
   return s.exists() ? s.data() : null;
@@ -84,6 +84,14 @@ export async function getShop() {
 export async function saveShop(data) {
   await setDoc(doc(db, 'site', 'products'), data, { merge: true });
 }
+
+// The QR picture is kept apart so the Products page doesn't download it each time.
+export async function getPayQr() {
+  const s = await getDoc(doc(db, 'site', 'payment'));
+  return s.exists() ? s.data().qr || '' : '';
+}
+
+export async function savePayQr(qr) { await setDoc(doc(db, 'site', 'payment'), { qr }); }
 
 // ── Items (projects, notes, blog posts, photos) ─────────────
 export async function listItems(type, { includeDrafts = false } = {}) {
@@ -265,6 +273,16 @@ export async function listOrders(threadId) {
   const snap = await getDocs(query(collection(db, 'threads', threadId, 'msgs'),
     where(documentId(), '>=', 'order-'), where(documentId(), '<', 'order.')));
   return snap.docs.map(conv);
+}
+
+// The receipt and the order are saved together or not at all; only then is the owner notified.
+export async function sendOrder(threadId, { orderId, text, image, receiptId, receiptText, receipt }) {
+  const b = writeBatch(db), msg = (id, t, i) => b.set(doc(db, 'threads', threadId, 'msgs', id), { from: 'guest', text: t, image: i, sticker: '', createdAt: serverTimestamp() });
+  msg(receiptId, receiptText, receipt);
+  msg(orderId, text, image);
+  b.update(doc(db, 'threads', threadId), { lastAt: serverTimestamp(), lastText: preview({ text }), lastFrom: 'guest', unreadOwner: true });
+  await b.commit();
+  pingChat(threadId);
 }
 
 export async function getOrder(threadId, msgId) {

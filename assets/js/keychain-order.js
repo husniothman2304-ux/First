@@ -1,18 +1,19 @@
 // Keychain orders.
-//  - Visitors: the order form (picture, details, terms) and the chat message it sends.
-//  - Owner: the order sheet, one page with the 3D model, the specification, a picture
+//  - The chat messages an order is made of (the order form itself is keychain-checkout.js).
+//  - Owner: the order sheet, one page with the payment check, the 3D model, the specification, a picture
 //    and a written brief ready to paste into the Code session that models the keychain.
 // An order is a normal chat message whose id starts with "order-". The design itself is
-// read back from the link in the message and checked, never from the free text.
-import { $, $$, esc, icon, toast, openModal, fmtDate, store, friendlyError } from './ui.js';
+// read back from the link in the message and checked, never from the free text. The payment
+// receipt is a second message with the matching id "receipt-".
+import { $, $$, esc, icon, toast, fmtDate, friendlyError } from './ui.js';
 import { SHAPES, SURFACES, LETTER_H, HOLE_R, makeOutline, reliefDepth } from './keychain-shape.js';
 import {
-  COLOURS, FONTS, readDesign, designUrl, specRows, termsHTML, stageHTML, dimensions, mm,
-  createView, loadEngine, fontOf, fontUrl, isOpen,
+  COLOURS, FONTS, readDesign, designUrl, specRows, stageHTML, orderTotal, rm, dimensions, mm,
+  createView, loadEngine, fontOf, fontUrl,
 } from './keychain.js';
 
-export const STATUSES = { new: 'New', modelling: 'Modelling', printing: 'Printing', ready: 'Ready', done: 'Done', cancelled: 'Cancelled' };
-const MAX_QTY = 100;
+export const STATUSES = { new: 'Check payment', paid: 'Paid', modelling: 'Modelling', printing: 'Printing', ready: 'Ready to deliver', done: 'Delivered', cancelled: 'Cancelled' };
+export const MAX_QTY = 100;
 
 export function newOrderId() {
   const abc = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -22,19 +23,28 @@ export const orderNo = (id) => `HO-${id.slice(6, 11)}`;
 export const validOrderId = (id) => /^order-[A-Z0-9]{5,30}$/.test(id || '');
 
 // ── The message ─────────────────────────────────────────────
-const oneLine = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
+export const receiptId = (id) => id.replace('order-', 'receipt-');
+export const oneLine = (s, n) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, n);
 
-export function orderMessage(id, d, { qty, contact, note }) {
+// The first lines are what the owner's phone notification shows.
+export function orderMessage(id, d, { name, qty, total, college, room, phone, payer, note }) {
   return [
-    `🔑 New keychain order ${orderNo(id)}`,
-    ...specRows(d).map(([k, v]) => `${k}: ${v}`),
+    `🔑 Keychain order ${orderNo(id)}, receipt attached`,
+    `Total: ${total}`,
     `Quantity: ${qty}`,
+    `College: ${college}`,
+    ...specRows(d).map(([k, v]) => `${k}: ${v}`),
+    `Name: ${name}`,
+    `Room: ${room}`,
+    `Phone: ${phone}`,
+    `Paid from: ${payer}`,
     ...(note ? [`Note: ${note}`] : []),
-    ...(contact ? [`Contact: ${contact}`] : []),
-    'Terms: read and agreed',
+    'Terms: UTM Skudai student, read and agreed',
     `See it in 3D: ${designUrl(d)}`,
   ].join('\n');
 }
+
+export const receiptMessage = (id, total, payer) => `Receipt for ${orderNo(id)}: ${total}, paid from ${payer}`;
 
 export function parseOrder(m) {
   const text = String(m.text || '');
@@ -45,7 +55,9 @@ export function parseOrder(m) {
     id: m.id, no: orderNo(m.id), createdAt: m.createdAt, image: m.image,
     design: link ? readDesign(link[1]) : null,
     qty: qty >= 1 && qty <= MAX_QTY ? qty : 1,
-    note: oneLine(line('Note'), 400), contact: oneLine(line('Contact'), 120),
+    note: oneLine(line('Note'), 400),
+    total: oneLine(line('Total'), 20), name: oneLine(line('Name'), 80), college: oneLine(line('College'), 60),
+    room: oneLine(line('Room'), 60), phone: oneLine(line('Phone'), 20), payer: oneLine(line('Paid from'), 80),
   };
 }
 
@@ -64,7 +76,7 @@ function views(g, view, x, y, w, h, gap = 8) {
 }
 
 // The picture that goes into the chat (small enough for the database).
-function chatPicture(view) {
+export function chatPicture(view) {
   const c = document.createElement('canvas'); c.width = 1000; c.height = 760;
   const g = c.getContext('2d');
   g.fillStyle = '#24262b'; g.fillRect(0, 0, c.width, c.height);
@@ -148,82 +160,6 @@ export function briefText(o, info) {
   ].join('\n');
 }
 
-// ── Visitor: the order form ─────────────────────────────────
-// send({ id, name, text, image }) does the actual sending.
-export function openOrderDialog({ design: d, view, ownerName, send }) {
-  let image = '';
-  if (view) { try { image = chatPicture(view); } catch (e) { console.warn('No picture', e); } }
-  openModal({
-    title: 'Order this keychain',
-    wide: true,
-    body: `
-      <form class="stack kc-orderform">
-        ${image ? `<img class="kc-shot" src="${image}" alt="Your keychain from the front, flat and from behind">` : ''}
-        <dl class="kc-spec">${specRows(d).map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>
-        <div class="kc-words">
-          <label>Your name<input name="name" required maxlength="80" autocomplete="name" value="${esc(store.get('commenter-name') || '')}"></label>
-          <label>How many?<input name="qty" type="number" inputmode="numeric" min="1" max="${MAX_QTY}" step="1" value="1" required></label>
-        </div>
-        <label>Phone or email <span class="muted">(optional, only ${esc(ownerName)} sees it)</span><input name="contact" maxlength="120" autocomplete="off"></label>
-        <label>Anything else? <span class="muted">(optional)</span><textarea name="note" rows="2" maxlength="400" placeholder="When you need it, pickup place…"></textarea></label>
-        <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-        <section class="kc-tcbox"><h3>Terms and conditions</h3>${termsHTML()}</section>
-        <label class="kc-agree"><input type="checkbox" name="agree" required> I have read and agree to the terms and conditions</label>
-        <button class="btn primary big" type="submit">${icon('send')} Send order</button>
-        <p class="muted small" style="margin:0">Your order opens a private chat with ${esc(ownerName)}. Nothing is paid here.</p>
-      </form>`,
-    onMount(body, close) {
-      const form = $('form', body);
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        if (form.website.value) return; // bots fill in the hidden field
-        const name = oneLine(form.elements.namedItem('name').value, 80), qty = parseInt(form.qty.value, 10);
-        if (!name) { toast('Please add your name.', 'error'); return; }
-        const btn = $('[type=submit]', form), label = btn.innerHTML;
-        const id = newOrderId(); // a fresh number for every try, so a retry is never blocked
-        btn.disabled = true; btn.textContent = 'Sending…';
-        try {
-          await send({
-            id, name, image,
-            text: orderMessage(id, d, { qty: Math.min(MAX_QTY, Math.max(1, qty || 1)), contact: oneLine(form.contact.value, 120), note: oneLine(form.note.value, 400) }),
-          });
-          close();
-          toast(`Order ${orderNo(id)} sent. You can follow it in this chat.`, 'ok', 6000);
-        } catch (err) {
-          console.error(err);
-          toast(`Your order was not sent. ${friendlyError(err)}`, 'error', 7000);
-          btn.disabled = false; btn.innerHTML = label;
-        }
-      });
-    },
-  });
-}
-
-// ── Owner: lock and unlock colours ──────────────────────────
-export function openColours({ save, done }) {
-  openModal({
-    title: 'Manage colours',
-    body: `
-      <form class="stack">
-        <p class="muted" style="margin:0">Tick the filament you have. Unticked colours show a lock, and visitors can't order them.</p>
-        <div class="kc-colourlist">${Object.entries(COLOURS).map(([k, c]) => `
-          <label><input type="checkbox" name="${k}" ${isOpen(k) ? 'checked' : ''}><span class="kc-dot" style="--c:${c.hex}"></span>${esc(c.label)}</label>`).join('')}</div>
-        <button class="btn primary" type="submit">Save colours</button>
-      </form>`,
-    onMount(body, close) {
-      const form = $('form', body);
-      form.addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const colours = Object.fromEntries($$('[type=checkbox]', form).map((b) => [b.name, b.checked]));
-        if (!Object.values(colours).some(Boolean)) { toast('Keep at least one colour open.', 'error'); return; }
-        const btn = $('[type=submit]', form); btn.disabled = true;
-        try { await save(colours); close(); done(); toast('Colours saved. Visitors see them now.'); }
-        catch (err) { console.error(err); toast(friendlyError(err), 'error'); btn.disabled = false; }
-      });
-    },
-  });
-}
-
 // ── Owner: orders in the Inbox ──────────────────────────────
 export const statusPill = (s) => `<span class="pill kc-status" data-s="${esc(s)}">${esc(STATUSES[s] || STATUSES.new)}</span>`;
 
@@ -232,21 +168,48 @@ export function orderCardHTML(o, thread) {
   const words = d ? [d.text, d.text2].map((t) => t.trim()).filter(Boolean).join(' / ') : 'Design link missing';
   return `
     <a class="kc-ordercard glass" href="#/order/${esc(thread.id)}/${esc(o.id)}">
-      ${/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(o.image) ? `<img src="${o.image}" alt="" loading="lazy">` : `<span class="kc-noimg">${icon('products')}</span>`}
+      ${isJpeg(o.image) ? `<img src="${o.image}" alt="" loading="lazy">` : `<span class="kc-noimg">${icon('products')}</span>`}
       <span class="kc-ocinfo">
         <strong>${esc(words || 'No words')}</strong>
-        <span class="muted small">${esc(o.no)} · ${esc(thread.name)} · ${o.qty} pc${o.qty > 1 ? 's' : ''}</span>
+        <span class="muted small">${esc(o.no)} · ${esc(o.name || thread.name)} · ${o.qty} pc${o.qty > 1 ? 's' : ''}${o.total ? ` · ${esc(o.total)}` : ''}${o.college ? `<br>${esc(o.college)}` : ''}</span>
         <span class="kc-ocfoot">${statusPill(status)}<time class="meta">${fmtDate(o.createdAt, true)}</time></span>
       </span>
     </a>`;
 }
 
+const isJpeg = (u) => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u || '');
+
 // ── Owner: the order sheet ──────────────────────────────────
-async function copy(text) {
+export async function copyText(text) {
   try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
 }
 
-export function mountOrderSheet(el, { message, thread, setStatus }) {
+// The payment check. The receipt is only a hint: the money in the owner's own account is the proof.
+function paymentHTML(o, receipt, status) {
+  const due = rm(orderTotal(o.qty)), pic = receipt && isJpeg(receipt.image) ? receipt.image : '';
+  return `
+    <section class="block kc-send glass kc-paycheck">
+      <div class="block-head"><h2>Payment</h2></div>
+      <div class="kc-pay">
+        ${pic ? `<img class="kc-receipt" src="${pic}" alt="Receipt sent by the customer" tabindex="0" role="button" title="Tap to make it bigger">` : '<div class="kc-noreceipt muted">No receipt with this order</div>'}
+        <div class="stack">
+          <dl class="kc-spec">
+            <div><dt>You should receive</dt><dd class="kc-amount">${esc(o.total || due)}</dd></div>
+            <div><dt>Payment note</dt><dd>${esc(o.no)}</dd></div>
+            ${o.payer ? `<div><dt>From</dt><dd>${esc(o.payer)}</dd></div>` : ''}
+            <div><dt>Receipt sent</dt><dd>${fmtDate(o.createdAt, true)}</dd></div>
+          </dl>
+          ${o.total && o.total !== due ? `<p class="kc-warn">The order says ${esc(o.total)}, but your price now makes ${due}. Check this if you did not change your price.</p>` : ''}
+          <p class="muted small" style="margin:0">Open TNG eWallet and find this payment in your transaction history: same amount, about the same time. A receipt picture can be edited, so only trust the money in your own account.</p>
+          <div class="row kc-payrow" ${status === 'new' ? '' : 'hidden'}><button type="button" class="btn primary" data-o="paid">${icon('check')} Payment received</button></div>
+          <p class="muted small" style="margin:0" ${status === 'new' ? '' : 'hidden'} data-paynote>This marks the order as paid and tells the customer in the chat.</p>
+        </div>
+      </div>
+    </section>`;
+}
+
+// tell(text) sends the customer a chat message.
+export function mountOrderSheet(el, { message, receipt, thread, setStatus, tell }) {
   const o = parseOrder(message);
   const status = (thread.orders || {})[o.id] || 'new';
   let dead = false, view = null, sheet = null, brief = '';
@@ -255,13 +218,14 @@ export function mountOrderSheet(el, { message, thread, setStatus }) {
     <header class="page-head glass">
       <div>
         <h1>${icon('products')} Order ${esc(o.no)}</h1>
-        <p class="muted">${esc(thread.name)} · ${fmtDate(o.createdAt, true)}</p>
+        <p class="muted">${esc(o.name || thread.name)} · ${fmtDate(o.createdAt, true)}</p>
       </div>
       <div class="row">
         <a class="btn" href="#/inbox">${icon('back')} Inbox</a>
         <a class="btn" href="#/inbox/${esc(thread.id)}">${icon('chat')} Chat</a>
       </div>
     </header>
+    ${paymentHTML(o, receipt, status)}
     ${d ? `
     <section class="kc" aria-label="Order sheet">
       ${stageHTML()}
@@ -270,7 +234,7 @@ export function mountOrderSheet(el, { message, thread, setStatus }) {
         <dl class="kc-spec">
           ${[...specRows(d), ['Quantity', String(o.qty)]].map(([k, v]) => `<div><dt>${esc(k)}</dt><dd>${/colour/.test(k) ? `<span class="kc-dot" style="--c:${COLOURS[k === 'Words colour' ? d.ink : d.base].hex}"></span>` : ''}${esc(v)}</dd></div>`).join('')}
           ${o.note ? `<div><dt>Note</dt><dd>${esc(o.note)}</dd></div>` : ''}
-          ${o.contact ? `<div><dt>Contact</dt><dd>${esc(o.contact)}</dd></div>` : ''}
+          ${[['Deliver to', [o.college, o.room].filter(Boolean).join(', ')], ['Phone', o.phone]].map(([k, v]) => (v ? `<div><dt>${k}</dt><dd>${esc(v)}</dd></div>` : '')).join('')}
         </dl>
       </div>
     </section>
@@ -286,15 +250,19 @@ export function mountOrderSheet(el, { message, thread, setStatus }) {
       <details class="kc-tc"><summary>Read the brief</summary><pre class="kc-brief"></pre></details>
     </section>` : `
     <div class="empty glass">${icon('x', 'xl')}<h2>No design in this order</h2><p class="muted">The design link is missing from the message. Ask them for it in the chat.</p></div>`}`;
-  if (!d) return () => {};
-
-  $('.kc-dims', el).textContent = dimensions(d);
+  $('.kc-paycheck .kc-receipt', el)?.addEventListener('click', (e) => e.currentTarget.classList.toggle('big'));
+  if (d) $('.kc-dims', el).textContent = dimensions(d);
   const sel = $('[name=status]', el);
   let saved = status;
-  sel.addEventListener('change', async () => {
-    try { await setStatus(sel.value); saved = sel.value; toast(`Marked as ${STATUSES[saved].toLowerCase()}.`); }
-    catch (e) { console.error(e); sel.value = saved; toast(friendlyError(e), 'error'); }
-  });
+  const mark = async (next) => {
+    try {
+      await setStatus(next); saved = next;
+      if (sel) sel.value = next;
+      $('.kc-payrow', el).hidden = next !== 'new'; $('[data-paynote]', el).hidden = next !== 'new';
+      return true;
+    } catch (e) { console.error(e); if (sel) sel.value = saved; toast(friendlyError(e), 'error'); return false; }
+  };
+  if (sel) sel.addEventListener('change', async () => { if (await mark(sel.value)) toast(`Marked as ${STATUSES[saved].toLowerCase()}.`); });
 
   const png = () => new Promise((r) => { sheet.toBlob(r, 'image/png'); });
   const savePicture = async () => {
@@ -305,8 +273,15 @@ export function mountOrderSheet(el, { message, thread, setStatus }) {
   };
   el.addEventListener('click', async (e) => {
     const act = e.target.closest('[data-o]')?.dataset.o;
-    if (act === 'brief') {
-      if (await copy(brief)) toast('Brief copied. Paste it into your Code session.');
+    if (act === 'paid') {
+      const b = e.target.closest('button'); b.disabled = true;
+      if (await mark('paid')) {
+        try { await tell(`Payment received for ${o.no}, thank you! I will start on your keychain and message you here when it is ready to deliver.`); toast('Marked as paid. The customer has been told.'); }
+        catch (err) { console.error(err); toast('Marked as paid, but the message was not sent. You can write to them in the chat.', 'error', 6000); }
+      }
+      b.disabled = false;
+    } else if (act === 'brief') {
+      if (await copyText(brief)) toast('Brief copied. Paste it into your Code session.');
       else { $('.kc-send details', el).open = true; toast('Copying was blocked. Select the brief below instead.', 'info', 5000); }
     } else if (act === 'picture') {
       // Safari only allows this when the picture is handed over as a promise.
@@ -315,7 +290,7 @@ export function mountOrderSheet(el, { message, thread, setStatus }) {
     } else if (act === 'save') savePicture();
   });
 
-  (async () => {
+  if (d) (async () => {
     try {
       const T = await loadEngine();
       if (dead) return;
@@ -330,7 +305,7 @@ export function mountOrderSheet(el, { message, thread, setStatus }) {
       sheet = drawSheet(view, o);
       const img = new Image(); img.alt = `Order sheet ${o.no}`; img.src = sheet.toDataURL('image/jpeg', 0.9);
       $('.kc-sheet', el).replaceChildren(img);
-      $$('[data-o]', el).forEach((b) => { b.disabled = false; });
+      $$('.kc-send [data-o]', el).forEach((b) => { b.disabled = false; });
     } catch (e) {
       console.error(e);
       if (dead) return;

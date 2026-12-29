@@ -6,7 +6,7 @@ import { SHAPES, SURFACES, LETTER_H, makeOutline, buildPlate, textPolys, extrude
 
 // ── What can be chosen ──────────────────────────────────────
 // Filament colours. stock: true = open from the start; the rest start locked.
-// The owner locks and unlocks them on the Products page (Manage colours).
+// The owner locks and unlocks them on the Products page (Shop settings).
 export const COLOURS = {
   black: { label: 'Black', hex: '#101113', stock: true },
   red: { label: 'Fire engine red', hex: '#cc0d14', stock: true },
@@ -20,10 +20,15 @@ export const COLOURS = {
   purple: { label: 'Purple', hex: '#6b35b0' },
 };
 
-// Which colours are open: the owner's choices (saved in site/products) win over stock.
+// The owner's choices from Shop settings (saved in site/products): which colours are open,
+// the price of one keychain and the delivery charge per order, both in sen.
 let shop = {};
-export const setShop = (s) => { shop = (s && s.colours) || {}; };
-export const isOpen = (k) => (typeof shop[k] === 'boolean' ? shop[k] : !!COLOURS[k].stock);
+export const setShop = (s) => { shop = s || {}; };
+export const isOpen = (k) => { const c = (shop.colours || {})[k]; return typeof c === 'boolean' ? c : !!COLOURS[k].stock; };
+const senOr = (v, fallback) => (Number.isInteger(v) && v >= 0 && v < 100000 ? v : fallback);
+export const shopInfo = () => ({ price: senOr(shop.price, 400), delivery: senOr(shop.delivery, 70), hasQr: !!shop.hasQr });
+export const orderTotal = (qty) => shopInfo().price * qty + shopInfo().delivery;
+export const rm = (sen) => `RM${(sen / 100).toFixed(2)}`;
 
 export const FONTS = {
   sport: { label: 'Bold italic', file: 'poppins-italic', style: 'italic' },
@@ -83,7 +88,7 @@ export function readDesign(arg) {
   }
   return d;
 }
-const designHash = (d) =>
+export const designHash = (d) =>
   `#/products/keychain?${new URLSearchParams(Object.entries(PARAMS).map(([k, p]) => [p, String(d[k])]))}`;
 export const designUrl = (d) => `${location.origin}${location.pathname}${designHash(d)}`;
 
@@ -152,7 +157,8 @@ export const TERMS = [
   'Small letters and fine surface patterns can come out softer than they look on screen.',
   'Your words are printed exactly as you type them, so please check the spelling.',
   'It is made of PLA plastic, which can soften in high heat. Do not leave it in a hot car.',
-  'Nothing is paid on this website. The price and pickup are agreed in the chat before printing starts.',
+  'You pay by QR first. I start printing after I see the payment in my account.',
+  'For UTM Skudai students only. I deliver to every college inside the campus. There is no pickup.',
 ];
 export const termsHTML = () => `<ul class="kc-terms">${TERMS.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`;
 
@@ -169,6 +175,12 @@ function pageHTML(d, owner) {
         <p class="muted">Things I design and 3D print. First up: make your own keychain.</p>
       </div>
     </header>
+    <section class="kc-notice glass" aria-label="Who can order">
+      <strong>For UTM Skudai students only, inside the campus</strong>
+      <p data-shopline></p>
+    </section>
+    ${owner ? '<section class="kc-notice kc-todo glass" data-noqr hidden><strong>Ordering is closed</strong><p>Add your TNG payment QR to open it.</p><button type="button" class="btn primary sm" data-shop>Shop settings</button></section>' : ''}
+    <section class="kc-notice kc-todo glass" data-pending hidden></section>
     <section class="kc" aria-label="Keychain designer">
       ${stageHTML()}
       <form class="kc-panel glass" autocomplete="off">
@@ -186,7 +198,7 @@ function pageHTML(d, owner) {
           </div>`)}
         ${group('Words colour', 'ink', `<div data-swatches="ink">${swatches('ink', d.ink)}</div>`)}
         ${group('Base colour', 'base', `<div data-swatches="base">${swatches('base', d.base)}</div>`, owner
-          ? `<button type="button" class="btn sm kc-manage" data-kc="colours">${icon('lock')} Manage colours</button>` : '')}
+          ? `<button type="button" class="btn sm kc-manage" data-shop>${icon('lock')} Shop settings: colours, price, QR</button>` : '')}
         ${group('Shape', 'shape', `<div class="kc-row">${Object.entries(SHAPES).map(([k, s]) => chip('shape', k, `${shapeIcon[k]}${s.label}`, k === d.shape)).join('')}</div>`)}
         ${group('Size', 'size', `<div class="kc-row">${Object.entries(SIZES).map(([k, s]) => chip('size', k, `${s}<small data-size="${k}"></small>`, k === d.size)).join('')}</div>`)}
         ${group('Thickness', 'thick', `<input type="range" name="thick" min="${THICK.min}" max="${THICK.max}" step="${THICK.step}" value="${d.thick}" aria-label="Thickness in millimetres">`)}
@@ -198,7 +210,7 @@ function pageHTML(d, owner) {
           <button type="button" class="btn" data-kc="copy">${icon('link')} Copy design link</button>
           <p class="muted small">${owner
             ? 'Visitors also get an “Order this keychain” button here. Their orders arrive in your Inbox with a full order sheet.'
-            : 'Ordering sends your design to my private inbox. Nothing is paid here.'}</p>
+            : 'Pay by QR, add your receipt, and your order is complete.'}</p>
           <details class="kc-tc"><summary>Terms and conditions</summary>${termsHTML()}</details>
         </div>
       </form>
@@ -243,12 +255,32 @@ function drawThumb(canvas, key, plate) {
 const nextFrame = () => new Promise((r) => { setTimeout(r, 0); });
 
 // Mounts the page into el. Returns a function that switches everything off.
-export function mountProducts(el, { arg = '', owner = false, onOrder, onColours }) {
+export function mountProducts(el, { arg = '', owner = false, onOrder, onShop, pending = () => null, onResume, onCancelPending }) {
   const d = readDesign(arg);
   let dead = false, view3d = null;
   let line = 0; // which line the font buttons change
   el.innerHTML = pageHTML(d, owner);
   const root = $('.kc', el), form = $('.kc-panel', el), hint = $('.kc-hint', el);
+
+  // Price, delivery, whether ordering is open, and an order they have not finished.
+  function shopLabels() {
+    const s = shopInfo(), p = owner ? null : pending(), box = $('[data-pending]', el);
+    $('[data-shopline]', el).textContent = `${rm(s.price)} each. I deliver to every college${s.delivery ? ` for ${rm(s.delivery)} per order` : ' for free'}. No pickup.`;
+    const todo = $('[data-noqr]', el);
+    if (todo) todo.hidden = s.hasQr;
+    const btn = $('[data-kc=order]', form);
+    if (btn) { btn.disabled = !s.hasQr; btn.lastChild.textContent = s.hasQr ? ` Order for ${rm(s.price)}` : ' Ordering opens soon'; }
+    box.hidden = !p;
+    if (p) box.innerHTML = `<strong>Order ${esc(p.no)} is not finished</strong><p>If you have paid, add your receipt to complete it.</p><div class="row"><button type="button" class="btn primary sm" data-resume>Finish order</button><button type="button" class="btn sm" data-drop>Cancel it</button></div>`;
+  }
+  el.addEventListener('click', async (e) => {
+    if (e.target.closest('[data-shop]')) onShop(() => {
+      $$('[data-swatches]', form).forEach((x) => { x.innerHTML = swatches(x.dataset.swatches, d[x.dataset.swatches]); });
+      labels(); shopLabels();
+    });
+    else if (e.target.closest('[data-resume]')) onResume(() => { if (!dead) shopLabels(); });
+    else if (e.target.closest('[data-drop]') && await onCancelPending()) shopLabels();
+  });
 
   const writeUrl = () => {
     if (dead) return;
@@ -343,18 +375,13 @@ export function mountProducts(el, { arg = '', owner = false, onOrder, onColours 
       const shut = [d.ink, d.base].find((k) => !isOpen(k));
       if (shut) { toast(`${COLOURS[shut].label} is locked for now. Pick another colour to order.`, 'info', 5000); return; }
       writeUrl(); // so Back returns to this design
-      onOrder({ ...d }, view3d);
-    } else if (act === 'colours') {
-      onColours(() => {
-        $$('[data-swatches]', form).forEach((x) => { x.innerHTML = swatches(x.dataset.swatches, d[x.dataset.swatches]); });
-        labels();
-      });
+      onOrder({ ...d }, view3d, () => { if (!dead) shopLabels(); });
     } else if (act === 'copy') {
       try { await navigator.clipboard.writeText(designUrl(d)); toast('Link copied. It opens this exact design.'); }
       catch { toast('Your browser blocked copying. The page address is the link to this design.', 'info', 5000); }
     }
   });
-  labels();
+  labels(); shopLabels();
 
   (async () => {
     try {

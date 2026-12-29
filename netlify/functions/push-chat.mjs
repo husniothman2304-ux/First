@@ -25,12 +25,18 @@ export default handle(async (req) => {
   });
   if (!fresh) return json(200, { skipped: 'already sent' });
 
+  // Orders from the Products page start with a key (see keychain-order.js). Tapping one opens its order sheet.
+  let order = '';
+  if (String(t.lastText).startsWith('🔑')) {
+    const last = await db.collection(`threads/${threadId}/msgs`).orderBy('createdAt', 'desc').limit(4).get();
+    order = (last.docs.find((d) => /^order-[A-Z0-9]{5,30}$/.test(d.id)) || {}).id || '';
+  }
+
   const r = await sendToOwner({
-    // Orders from the Products page start with a key (see keychain-order.js).
-    title: `${String(t.lastText).startsWith('🔑') ? '🔑 Order from' : '💬'} ${String(t.name || 'Someone').slice(0, 60)}`,
+    title: `${order ? '🔑 New order from' : '💬'} ${String(t.name || 'Someone').slice(0, 60)}`,
     body: t.lastText || 'New message',
-    url: `#/inbox/${threadId}`,
-    tag: `chat-${threadId}`,
+    url: order ? `#/order/${threadId}/${order}` : `#/inbox/${threadId}`,
+    tag: order || `chat-${threadId}`,
   });
   return json(200, r);
 });

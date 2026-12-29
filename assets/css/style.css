@@ -2085,6 +2085,41 @@ main { grid-template-columns: minmax(0, 1fr); }
 .kc-sheet img { width: 100%; border-radius: 16px; display: block; }
 .kc-brief { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13px; line-height: 1.5; padding: 14px 16px; border-radius: 16px; background: var(--field); user-select: text; }
 .chat-order { margin-top: 10px; }
+.kc-notice { margin-top: 14px; padding: 16px 22px; border-radius: 22px; display: grid; gap: 4px; justify-items: start; border-color: rgba(226, 184, 88, 0.45); }
+.kc-notice[hidden] { display: none; }
+.kc-notice strong { font-size: 17px; }
+.kc-notice p { margin: 0; color: var(--muted); }
+.kc-notice .btn { margin-top: 8px; }
+.kc-todo { background: rgba(226, 184, 88, 0.12); }
+.kc-steps { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px; }
+.kc-steps li { flex: 1; padding: 9px 12px; border-radius: 12px; text-align: center; font-size: 14px; font-weight: 600; color: var(--muted); background: var(--field); border: 1px solid var(--hairline); }
+.kc-steps [aria-current] { color: #0c0d10; background: #e9edf3; }
+.kc-orderform [hidden], .kc-paycheck [hidden] { display: none; }
+.kc-total dt, .kc-total dd { color: var(--text); font-size: 17px; font-weight: 700; }
+.kc-pay { display: grid; grid-template-columns: minmax(0, 260px) minmax(0, 1fr); gap: 20px; align-items: start; }
+.kc-qr { display: block; width: 100%; max-width: 260px; max-height: 400px; object-fit: contain; border-radius: 16px; background: #fff; }
+.kc-qr[hidden] { display: none; }
+.kc-pay .muted { display: block; }
+.kc-amount { display: block; font-size: 32px; line-height: 1.2; letter-spacing: -0.02em; }
+dd.kc-amount { font-size: 22px; }
+.kc-ref { margin-top: 6px; font-weight: 700; }
+.kc-ref small { color: var(--muted); font-weight: 500; }
+.kc-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+label.btn { position: relative; justify-self: start; display: inline-flex; flex-wrap: nowrap; cursor: pointer; }
+label.btn:focus-within { outline: 2px solid #fff; outline-offset: 3px; }
+.kc-drop { display: grid; gap: 8px; justify-items: start; padding: 16px; border-radius: 18px; border: 1.5px dashed rgba(255, 255, 255, 0.35); }
+.kc-receipt { display: block; max-width: 100%; max-height: 320px; border-radius: 14px; background: #fff; }
+.kc-paycheck .kc-receipt { width: 100%; max-height: 380px; object-fit: contain; object-position: top; cursor: zoom-in; }
+.kc-paycheck .kc-receipt.big { grid-column: 1 / -1; max-height: none; cursor: zoom-out; }
+.kc-noreceipt { display: grid !important; place-items: center; min-height: 160px; border-radius: 14px; background: var(--field); text-align: center; padding: 12px; }
+.kc-warn { margin: 0; padding: 10px 14px; border-radius: 12px; background: rgba(240, 207, 134, 0.16); color: #f0cf86; }
+.kc-paycheck { margin-bottom: 20px; }
+.kc-done { justify-items: center; text-align: center; padding: 20px 0; }
+.kc-done h3, .kc-done p { margin: 0; }
+.kc-tick { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #e9edf3; color: #0c0d10; }
+.kc-tick .icon { width: 32px; height: 32px; }
+.kc-status[data-s="paid"] { background: #9fe0b0; color: #06210e; }
+@media (max-width: 560px) { .kc-pay { grid-template-columns: 1fr; } .kc-pay > .kc-qr { justify-self: center; } }
 .kc-order { display: grid; gap: 10px; padding-top: 4px; }
 .kc-order p { margin: 0; }
 .chat-text a { font-weight: 600; text-decoration: underline; }

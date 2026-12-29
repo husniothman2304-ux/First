@@ -101,6 +101,9 @@ export async function saveProfile(data) { db.profile = { ...(db.profile || {}), 
 export async function getShop() { return db.shop ? clone(db.shop) : null; }
 export async function saveShop(data) { db.shop = { ...(db.shop || {}), ...data }; persist(); }
 
+export async function getPayQr() { return db.payQr || ''; }
+export async function savePayQr(qr) { db.payQr = qr; persist(); }
+
 // ── Items ───────────────────────────────────────────────────
 export async function listItems(type, { includeDrafts = false } = {}) {
   return clone(Object.values(db.items)
@@ -227,6 +230,10 @@ export function watchThreads(cb) {
 }
 
 export async function listOrders(id) { return clone(((threads()[id] || {}).msgs || []).filter((m) => m.id.startsWith('order-'))); }
+export async function sendOrder(id, { orderId, text, image, receiptId, receiptText, receipt }) {
+  await sendChat(id, { from: 'guest', text: receiptText, image: receipt, msgId: receiptId });
+  await sendChat(id, { from: 'guest', text, image, msgId: orderId });
+}
 export async function getOrder(id, msgId) { return clone(((threads()[id] || {}).msgs || []).find((m) => m.id === msgId) || null); }
 export async function setOrderStatus(id, msgId, status) { const t = threads()[id]; (t.orders ||= {})[msgId] = status; persist(); emitChats(); }
 

@@ -108,18 +108,22 @@ rule in `firestore.rules`, so browsers can't read it.
 ## Products (keychain designer)
 
 Visitors type their words, pick font, colours, shape, size, thickness, surface and ring style, and turn the
-result round in 3D. **Order this keychain** opens an order form (picture, details, name, quantity, terms to tick).
-Sending it puts the order, with a picture, into the visitor's private Contact chat.
+result round in 3D. **Order** opens two steps: details (name, college, room, phone, terms), then payment: a QR code, the exact
+total, and the receipt (photo, screenshot or PDF). Only when they confirm with a receipt is the order saved and you are notified.
 
-- **Your side:** orders show in your **Inbox** (red badge, and a notification on devices where you turned them on), listed
-  under *Orders* above the chats. Open one for the **order sheet**: 3D model, specification, progress, and *Copy brief* /
-  *Copy picture* to paste into the Claude Code session that models the keychain in SolidCraft.
-- **Filament colours:** signed in, open Products and press **Manage colours**. Tick what you have; the rest show a lock and
-  can't be ordered. Saved in Firestore `site/products`. The list itself is `COLOURS` in `assets/js/keychain.js`.
+- **Shop settings** (signed in, on Products): price, delivery per order, your payment QR and the open filament colours.
+  Saved in Firestore `site/products` and `site/payment`. Ordering stays closed until a QR is added.
+- **Your side:** orders show in your **Inbox** under *Orders*. Open one for the **order sheet**: payment check with the
+  receipt, 3D model, specification, delivery details, progress, and *Copy brief* / *Copy picture* for the Claude Code session
+  that models the keychain in SolidCraft (the brief leaves out the customer's personal details).
+- **Payment check:** a receipt picture can be faked. Look for the money in your own TNG history, then press *Payment received*.
+- **Code:** `keychain-checkout.js` (order steps, settings, `COLLEGES` list), `keychain-order.js` (messages, order sheet).
+  PDFs are read in the visitor's browser with `assets/vendor/pdfjs` (pdf.js 4.10.38, legacy build), loaded only when needed.
+- **Colour list:** `COLOURS` in `assets/js/keychain.js`.
 - **Terms:** `TERMS` in the same file.
 - **Two lines, two fonts:** each line has its own font (`font`, `font2`; `f` and `g` in the link).
 - **Special edition:** any line in the Johor lettering, `assets/fonts/keychain/johor.otf`, drawn by `tools/johor-font.mjs`.
-- An order is a chat message whose id starts with `order-` (`assets/js/keychain-order.js`); progress is kept in `orders` on the chat.
+- An order is a chat message whose id starts with `order-`, its receipt is `receipt-` with the same code; progress is kept in `orders` on the chat.
 - **Fonts:** `FONTS` in the same file, plus a `.woff` in `assets/fonts/keychain/` and an `@font-face` at the end of
   `style.css`. All included fonts are open-licence (see `LICENSES.txt` there).
 - **Sizes and surfaces:** `SHAPES` and `SURFACES` in `assets/js/keychain-shape.js`, in millimetres.

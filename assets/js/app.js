@@ -8,7 +8,8 @@ import { DEFAULT_PROFILE } from './config.js';
 import { registerSW, pushStatus, enablePush, disablePush, testPush } from './push.js';
 import { mountStrava, stravaReturnToast } from './strava.js';
 import { mountProducts, setShop } from './keychain.js';
-import { openOrderDialog, openColours, orderCardHTML, parseOrder, mountOrderSheet, validOrderId } from './keychain-order.js';
+import { orderCardHTML, parseOrder, mountOrderSheet, validOrderId, receiptId, orderNo } from './keychain-order.js';
+import { openCheckout, openShopSettings, pendingOrder, cancelPending } from './keychain-checkout.js';
 import {
   $, $$, esc, md, plain, safeUrl, imgSrc, hasImg, fsImageId, fmtDate, debounce, store, friendlyError,
   icon, toast, openModal, confirmDialog, resizeImage, isImageFile,
@@ -590,6 +591,16 @@ const chatStore = {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+let resumedOnce = false;
+const shopApi = {
+  refresh: async () => setShop(await api.getShop()),
+  getQr: () => api.getPayQr(),
+  saveQr: (qr) => api.savePayQr(qr),
+  save: async (data) => { await api.saveShop(data); setShop(await api.getShop()); },
+  send: (o) => placeOrder(o),
+};
+const checkout = (o) => { resumedOnce = true; return openCheckout({ ...o, ownerName: state.profile.name, api: shopApi }); };
+
 // Products: the keychain designer (keychain.js) and its orders (keychain-order.js).
 async function viewProducts(ctx, arg) {
   // Which colours are unlocked. The page still opens if this is slow or fails.
@@ -598,12 +609,15 @@ async function viewProducts(ctx, arg) {
   ctx.cleanup(mountProducts($('.products', ctx.view), {
     arg,
     owner: state.owner,
-    onOrder: (design, view) => openOrderDialog({ design, view, ownerName: state.profile.name, send: placeOrder }),
-    onColours: (done) => openColours({
-      save: async (colours) => { await api.saveShop({ colours }); setShop({ colours }); },
-      done,
-    }),
+    onOrder: (design, view, done) => checkout({ design, view, done }),
+    onShop: (done) => openShopSettings({ api: shopApi, done }),
+    pending: () => { const p = pendingOrder(); return p && p.step === 'pay' ? { no: orderNo(p.id) } : null; },
+    onResume: (done) => checkout({ resume: true, done }),
+    onCancelPending: cancelPending,
   }));
+  // Back from the banking app and the phone reloaded the page: carry on where they were.
+  const p = pendingOrder();
+  if (!state.owner && !resumedOnce && p && p.step === 'pay') { resumedOnce = true; checkout({ resume: true, done: () => route({ keepScroll: true }) }); }
 }
 
 async function viewContact(ctx, linkId) {
@@ -706,7 +720,7 @@ async function viewContact(ctx, linkId) {
 }
 
 // Sends an order into the visitor's private chat, starting one if they don't have it yet.
-async function placeOrder({ id: msgId, name, text, image }) {
+async function placeOrder({ id: orderId, name, text, image, receiptText, receipt }) {
   let id = chatStore.get();
   if (!id || !(await api.getThread(id))) {
     id = newThreadId();
@@ -715,8 +729,12 @@ async function placeOrder({ id: msgId, name, text, image }) {
     store.set('commenter-name', name);
     startGuestWatch();
   }
-  await api.sendChat(id, { from: 'guest', text: text.slice(0, 4000), image, msgId });
-  if (location.hash === '#/contact') route(); else location.hash = '#/contact';
+  try {
+    await api.sendOrder(id, { orderId, text: text.slice(0, 4000), image, receiptId: receiptId(orderId), receiptText, receipt });
+  } catch (e) {
+    // The connection may have dropped after it was saved. Then it did arrive.
+    if (!(await api.getOrder(id, orderId).catch(() => null))) throw e;
+  }
 }
 
 async function startChat(form) {
@@ -844,10 +862,12 @@ async function viewOrder(ctx, threadId, msgId) {
   }
   const ok = validThreadId(threadId) && validOrderId(msgId);
   const [thread, message] = ok ? await Promise.all([api.getThread(threadId), api.getOrder(threadId, msgId)]) : [];
+  const [receipt, shop] = message ? await Promise.all([api.getOrder(threadId, receiptId(msgId)), api.getShop().catch(() => null)]) : [];
+  setShop(shop);
   if (!thread || !message) return viewNotFound(ctx);
   if (!render(ctx, '<div class="order-page"></div>')) return;
   ctx.cleanup(mountOrderSheet($('.order-page', ctx.view), {
-    message, thread, setStatus: (s) => api.setOrderStatus(threadId, msgId, s),
+    message, receipt, thread, tell: (text) => api.sendChat(threadId, { from: 'owner', text }), setStatus: (s) => api.setOrderStatus(threadId, msgId, s),
   }));
 }
 
@@ -1513,6 +1533,7 @@ async function deleteItemFlow(id) {
 // ── Notifications (owner) ───────────────────────────────────
 const PUSH_WHAT = `
   <ul class="push-list">
+    <li>🔑 New keychain orders, once the receipt is sent</li>
     <li>💬 New chat messages from visitors</li>
     <li>📝 8 AM: tests today and tomorrow, and your own events</li>
     <li>⏰ 2 hours before each test</li>
