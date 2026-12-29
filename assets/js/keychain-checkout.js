@@ -272,7 +272,7 @@ export async function openShopSettings({ api, done }) {
         </div>
         <section class="kc-tcbox stack">
           <h3>Payment QR</h3>
-          <p class="muted small" style="margin:0">Customers pay to this QR. Use the one from your own TNG eWallet. Ordering stays closed until you add it.</p>
+          <p class="muted small" style="margin:0">Customers pay to this QR. Change it here if you get a new one.</p>
           <img class="kc-qr" alt="Your payment QR" ${qr ? `src="${esc(qr)}"` : 'hidden'}>
           <label class="btn">${icon('photos')} <span>${qr ? 'Change QR picture' : 'Add QR picture'}</span><input type="file" accept="image/*" class="kc-file"></label>
         </section>

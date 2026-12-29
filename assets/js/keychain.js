@@ -26,7 +26,7 @@ let shop = {};
 export const setShop = (s) => { shop = s || {}; };
 export const isOpen = (k) => { const c = (shop.colours || {})[k]; return typeof c === 'boolean' ? c : !!COLOURS[k].stock; };
 const senOr = (v, fallback) => (Number.isInteger(v) && v >= 0 && v < 100000 ? v : fallback);
-export const shopInfo = () => ({ price: senOr(shop.price, 400), delivery: senOr(shop.delivery, 70), hasQr: !!shop.hasQr });
+export const shopInfo = () => ({ price: senOr(shop.price, 400), delivery: senOr(shop.delivery, 70), hasQr: shop.hasQr !== false });
 export const orderTotal = (qty) => shopInfo().price * qty + shopInfo().delivery;
 export const rm = (sen) => `RM${(sen / 100).toFixed(2)}`;
 

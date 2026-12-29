@@ -112,7 +112,7 @@ result round in 3D. **Order** opens two steps: details (name, college, room, pho
 total, and the receipt (photo, screenshot or PDF). Only when they confirm with a receipt is the order saved and you are notified.
 
 - **Shop settings** (signed in, on Products): price, delivery per order, your payment QR and the open filament colours.
-  Saved in Firestore `site/products` and `site/payment`. Ordering stays closed until a QR is added.
+  Saved in Firestore `site/products` and `site/payment`. Until you change it there, the QR is `assets/img/payment-qr.jpg`.
 - **Your side:** orders show in your **Inbox** under *Orders*. Open one for the **order sheet**: payment check with the
   receipt, 3D model, specification, delivery details, progress, and *Copy brief* / *Copy picture* for the Claude Code session
   that models the keychain in SolidCraft (the brief leaves out the customer's personal details).

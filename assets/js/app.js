@@ -594,7 +594,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let resumedOnce = false;
 const shopApi = {
   refresh: async () => setShop(await api.getShop()),
-  getQr: () => api.getPayQr(),
+  // A QR changed in Shop settings wins over the picture that comes with the site.
+  getQr: async () => (await api.getPayQr()) || new URL('../img/payment-qr.jpg', import.meta.url).href,
   saveQr: (qr) => api.savePayQr(qr),
   save: async (data) => { await api.saveShop(data); setShop(await api.getShop()); },
   send: (o) => placeOrder(o),
