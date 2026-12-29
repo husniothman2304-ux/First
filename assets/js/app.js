@@ -7,6 +7,7 @@ import { CAL_EVENTS } from './calendar-data.js';
 import { DEFAULT_PROFILE } from './config.js';
 import { registerSW, pushStatus, enablePush, disablePush, testPush } from './push.js';
 import { mountStrava, stravaReturnToast } from './strava.js';
+import { mountProducts } from './keychain.js';
 import {
   $, $$, esc, md, plain, safeUrl, imgSrc, hasImg, fsImageId, fmtDate, debounce, store, friendlyError,
   icon, toast, openModal, confirmDialog, resizeImage, isImageFile,
@@ -204,6 +205,7 @@ function renderChrome() {
   const links = [
     { key: '', label: 'About me', icon: 'user' },
     ...SECTIONS.map((s) => ({ key: s.key, label: s.label, icon: s.icon })),
+    { key: 'products', label: 'Products', icon: 'products' },
     { key: 'calendar', label: 'Calendar', icon: 'calendar' },
     { key: 'contact', label: 'Contact', icon: 'mail' },
   ];
@@ -320,6 +322,7 @@ async function route({ keepScroll = false } = {}) {
     if (!seg) await viewHome(ctx);
     else if (byKey[seg]) await viewSection(ctx, byKey[seg]);
     else if (seg === 'p' && arg) await viewItem(ctx, decodeURIComponent(arg));
+    else if (seg === 'products') viewProducts(ctx, arg);
     else if (seg === 'calendar') await viewCalendar(ctx);
     else if (seg === 'contact') await viewContact(ctx, arg);
     else if (seg === 'inbox') await viewInbox(ctx, decodeURIComponent(arg));
@@ -585,6 +588,20 @@ const chatStore = {
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// Products: the keychain designer (keychain.js). A finished design waits in the
+// chat's message box; the visitor still has to press Send.
+let chatDraft = '';
+const takeDraft = () => { const t = chatDraft; chatDraft = ''; return t; };
+
+function viewProducts(ctx, arg) {
+  if (!render(ctx, '<div class="products"></div>')) return;
+  ctx.cleanup(mountProducts($('.products', ctx.view), {
+    arg,
+    owner: state.owner,
+    onOrder: (text) => { chatDraft = text; location.hash = '#/contact'; },
+  }));
+}
+
 async function viewContact(ctx, linkId) {
   // Opened from a "continue on another device" link: remember that chat.
   if (validThreadId(linkId)) {
@@ -657,7 +674,7 @@ async function viewContact(ctx, linkId) {
         <form class="chat-start stack">
           <label>Your name<input name="name" required maxlength="80" autocomplete="name" value="${esc(store.get('commenter-name') || '')}"></label>
           <label>Email <span class="muted">(optional, only ${esc(p.name)} sees it)</span><input name="email" type="email" maxlength="120" autocomplete="email"></label>
-          <label>Message<textarea name="text" required maxlength="4000" rows="4" placeholder="Say hello 👋"></textarea></label>
+          <label>Message<textarea name="text" required maxlength="4000" rows="4" placeholder="Say hello 👋">${esc(chatDraft)}</textarea></label>
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn primary big" type="submit">${icon('chat')} Start chat</button>
         </form>
@@ -680,7 +697,7 @@ async function viewContact(ctx, linkId) {
     </section>`);
   if (!ok) return;
   ctx.cleanup(mountChat($('.chat-mount', ctx.view), {
-    api, threadId: thread.id, me: 'guest', emptyText: `Say hello to ${p.name} 👋`,
+    api, threadId: thread.id, me: 'guest', emptyText: `Say hello to ${p.name} 👋`, draft: takeDraft(),
   }));
 }
 
@@ -697,6 +714,7 @@ async function startChat(form) {
     const id = newThreadId();
     await api.createThread(id, { name: name.slice(0, 80), email: email.slice(0, 120) });
     await api.sendChat(id, { from: 'guest', text: text.slice(0, 4000), image: '', sticker: '' });
+    chatDraft = '';
     chatStore.set(id);
     store.set('commenter-name', name);
   });

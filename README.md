@@ -1,6 +1,6 @@
 # My personal website
 
-A personal site with an **About me** page, **Projects**, **Course** notes, a photo **Dump**, **Lifestyle** posts, a **Calendar** and a private **Contact** chat, with a black liquid-glass design. It is plain HTML, CSS and JavaScript with no build step.
+A personal site with an **About me** page, **Projects**, **Course** notes, a photo **Dump**, **Lifestyle** posts, a **Products** page with a 3D keychain designer, a **Calendar** and a private **Contact** chat, with a black liquid-glass design. It is plain HTML, CSS and JavaScript with no build step.
 
 - **Only you can edit.** You sign in with Google to add, edit, delete and upload. Firebase security rules enforce this on the server, so hiding the buttons is not what keeps others out.
 - **Visitors can comment** on any published project, course note, photo or lifestyle post.
@@ -104,6 +104,19 @@ whole service-account JSON file (Firebase console → Project settings → Servi
 accounts → Generate new private key). Never commit that file. The Web Push keys
 are created automatically and stored in Firestore under `push/`, which has no
 rule in `firestore.rules`, so browsers can't read it.
+
+## Products (keychain designer)
+
+Visitors type their words, pick font, colours, shape, size, thickness, surface and ring style, and turn the
+result round in 3D. **Order this keychain** opens the Contact chat with the design written out and a link that
+reopens the same design; nothing is sent until they press Send. Signed in as the owner you see *Copy design link* only.
+
+- **Filament colours:** `COLOURS` at the top of `assets/js/keychain.js`. `stock: true` puts a colour under "Ready now",
+  without it the colour shows under "On request".
+- **Fonts:** `FONTS` in the same file, plus a `.woff` in `assets/fonts/keychain/` and an `@font-face` at the end of
+  `style.css`. All included fonts are open-licence (see `LICENSES.txt` there).
+- **Sizes and surfaces:** `SHAPES` and `SURFACES` in `assets/js/keychain-shape.js`, in millimetres.
+- `assets/vendor/keychain3d.js` is three.js + opentype.js, only loaded on this page. `tools/keychain-vendor.js` says how to rebuild it.
 
 ## Strava (Latest from Strava on Activities)
 

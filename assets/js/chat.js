@@ -32,12 +32,17 @@ function dayLabel(ms) {
 }
 const timeLabel = (ms) => new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' }).format(new Date(ms));
 
+// Keychain designs sent from the Products page become a link to that exact design.
+// Only this site's own address is linked; everything else stays plain text.
+const DESIGN_LINK = new RegExp(`${esc(location.origin + location.pathname).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}#/products/keychain\\?[\\w%=+&;.*~-]+`, 'g');
+const designLinks = (html) => html.replace(DESIGN_LINK, (u) => `<a href="${u}">Open the design in 3D</a>`);
+
 function bubbleHTML(m, me, isNew) {
   const mine = m.from === me;
   const img = m.image && safeUrl(m.image)
     ? `<img class="chat-img" src="${esc(m.image)}" alt="Photo" loading="lazy">` : '';
   const sticker = m.sticker ? stickerHTML(m.sticker) : '';
-  const text = m.text ? `<p class="chat-text">${esc(m.text)}</p>` : '';
+  const text = m.text ? `<p class="chat-text">${designLinks(esc(m.text))}</p>` : '';
   const onlySticker = sticker && !img && !text;
   return `
     <div class="chat-row ${mine ? 'mine' : 'theirs'} ${isNew ? 'new' : ''}">
@@ -60,7 +65,7 @@ function logHTML(list, me, emptyText, seen) {
 
 // ── Mount ───────────────────────────────────────────────────
 // me: 'guest' or 'owner'. Returns a function that stops listening.
-export function mountChat(el, { api, threadId, me, emptyText = 'Say hello 👋' }) {
+export function mountChat(el, { api, threadId, me, emptyText = 'Say hello 👋', draft = '' }) {
   el.innerHTML = `
     <div class="chat-log" aria-live="polite"><div class="loading"><div class="spinner"></div></div></div>
     <div class="sticker-panel" hidden>
@@ -127,6 +132,7 @@ export function mountChat(el, { api, threadId, me, emptyText = 'Say hello 👋' 
   // Text
   const grow = () => { ta.style.height = 'auto'; ta.style.height = `${Math.min(ta.scrollHeight, 160)}px`; };
   ta.addEventListener('input', grow);
+  if (draft) { ta.value = draft; requestAnimationFrame(grow); }
   ta.addEventListener('keydown', (e) => {
     // Enter sends on keyboards; Shift+Enter makes a new line. On touch screens Enter is a new line.
     if (e.key === 'Enter' && !e.shiftKey && window.matchMedia('(pointer: fine)').matches) {
