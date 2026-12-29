@@ -117,7 +117,8 @@ Sending it puts the order, with a picture, into the visitor's private Contact ch
 - **Filament colours:** signed in, open Products and press **Manage colours**. Tick what you have; the rest show a lock and
   can't be ordered. Saved in Firestore `site/products`. The list itself is `COLOURS` in `assets/js/keychain.js`.
 - **Terms:** `TERMS` in the same file.
-- **Special edition:** the Johor lettering, `assets/fonts/keychain/johor.otf`, drawn by `tools/johor-font.mjs`.
+- **Two lines, two fonts:** each line has its own font (`font`, `font2`; `f` and `g` in the link).
+- **Special edition:** any line in the Johor lettering, `assets/fonts/keychain/johor.otf`, drawn by `tools/johor-font.mjs`.
 - An order is a chat message whose id starts with `order-` (`assets/js/keychain-order.js`); progress is kept in `orders` on the chat.
 - **Fonts:** `FONTS` in the same file, plus a `.woff` in `assets/fonts/keychain/` and an `@font-face` at the end of
   `style.css`. All included fonts are open-licence (see `LICENSES.txt` there).

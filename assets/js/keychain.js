@@ -44,9 +44,10 @@ export const FONTS = {
 };
 
 export const fontUrl = (f) => new URL(`../fonts/keychain/${f.file}.${f.ext || 'woff'}`, import.meta.url).href;
-export const isSpecial = (d) => !!FONTS[d.font].special;
-// The font of line 0 or 1: a special edition can keep line 1 in Bold italic, like the printed tag.
-export const fontOf = (d, i) => (isSpecial(d) && d.johor === 'two' && i === 0 && d.text2.trim() ? 'sport' : d.font);
+// Each line has its own font: line 0 is d.font, line 1 is d.font2.
+export const fontOf = (d, i) => (i ? d.font2 : d.font);
+const hasWords = (d, i) => !!(i ? d.text2 : d.text).trim();
+export const isSpecial = (d) => [0, 1].some((i) => hasWords(d, i) && FONTS[fontOf(d, i)].special);
 
 export const SIZES = { s: 'Small', m: 'Medium', l: 'Large' };
 export const RINGS = { hole: 'Hole in the tag', loop: 'Loop outside' };
@@ -54,11 +55,11 @@ const THICK = { min: 3, max: 8, step: 0.5 };
 const MAX_CHARS = 16;
 
 const DEFAULT = {
-  text: 'Lost ???', text2: '@yourname', font: 'sport', shape: 'rect', size: 'm', thick: 4,
-  surface: 'lowpoly', ring: 'hole', johor: 'two', ink: 'red', base: 'black',
+  text: 'Lost ???', text2: '@yourname', font: 'sport', font2: 'sport', shape: 'rect', size: 'm', thick: 4,
+  surface: 'lowpoly', ring: 'hole', ink: 'red', base: 'black',
 };
-const PARAMS = { text: 't', text2: 'u', font: 'f', shape: 's', size: 'z', thick: 'h', surface: 'x', ring: 'r', johor: 'j', ink: 'c', base: 'b' };
-const CHOICES = { font: FONTS, shape: SHAPES, size: SIZES, surface: SURFACES, ring: RINGS, johor: { two: 1, both: 1 }, ink: COLOURS, base: COLOURS };
+const PARAMS = { text: 't', text2: 'u', font: 'f', font2: 'g', shape: 's', size: 'z', thick: 'h', surface: 'x', ring: 'r', ink: 'c', base: 'b' };
+const CHOICES = { font: FONTS, font2: FONTS, shape: SHAPES, size: SIZES, surface: SURFACES, ring: RINGS, ink: COLOURS, base: COLOURS };
 
 const has = (o, k) => Object.prototype.hasOwnProperty.call(o, k);
 
@@ -74,6 +75,11 @@ export function readDesign(arg) {
     if (k === 'text' || k === 'text2') d[k] = [...v].slice(0, MAX_CHARS).join('');
     else if (k === 'thick') { const n = Number(v); if (n >= THICK.min && n <= THICK.max) d.thick = Math.round(n * 2) / 2; }
     else if (has(CHOICES[k], v)) d[k] = v;
+  }
+  // Links and orders from before each line had its own font (f for both, j for Johor on line 2 only).
+  if (!q.has('g')) {
+    d.font2 = d.font;
+    if (d.font === 'johor' && q.get('j') !== 'both' && d.text2.trim()) d.font = 'sport';
   }
   return d;
 }
@@ -171,14 +177,12 @@ function pageHTML(d, owner) {
             <label>Line 1<input name="text" maxlength="${MAX_CHARS}" value="${esc(d.text)}" placeholder="Type a name"></label>
             <label>Line 2 <span class="muted">(optional)</span><input name="text2" maxlength="${MAX_CHARS}" value="${esc(d.text2)}" placeholder="Number, @handle…"></label>
           </div>`, '<p class="kc-hint" role="status" hidden></p>')}
-        ${group('Font', 'font', `<div class="kc-fonts">${Object.entries(FONTS).filter(([, f]) => !f.special).map(([k, f]) =>
+        ${group('Font', 'font', `<div class="kc-row kc-lines" hidden>${[0, 1].map((i) => `<button type="button" class="kc-chip" data-line="${i}" aria-pressed="${!i}">Line ${i + 1} font<small></small></button>`).join('')}</div>
+          <div class="kc-fonts">${Object.entries(FONTS).filter(([, f]) => !f.special).map(([k, f]) =>
           chip('font', k, `<span class="kc-face" style="font-family:'KC ${f.file}'">Aa</span><small>${f.label}</small>`, k === d.font, 'kc-font')).join('')}</div>`, `
           <div class="kc-special">
             <span class="kc-sub">★ Special edition</span>
             ${chip('font', 'johor', `<span class="kc-face" style="font-family:'KC johor'">Johor</span><small>Hand-drawn slanted lettering</small>`, d.font === 'johor', 'kc-font')}
-            <div class="kc-row kc-johor" hidden>
-              ${chip('johor', 'two', 'Line 2 only', d.johor === 'two')}${chip('johor', 'both', 'Both lines', d.johor === 'both')}
-            </div>
           </div>`)}
         ${group('Words colour', 'ink', `<div data-swatches="ink">${swatches('ink', d.ink)}</div>`)}
         ${group('Base colour', 'base', `<div data-swatches="base">${swatches('base', d.base)}</div>`, owner
@@ -242,6 +246,7 @@ const nextFrame = () => new Promise((r) => { setTimeout(r, 0); });
 export function mountProducts(el, { arg = '', owner = false, onOrder, onColours }) {
   const d = readDesign(arg);
   let dead = false, view3d = null;
+  let line = 0; // which line the font buttons change
   el.innerHTML = pageHTML(d, owner);
   const root = $('.kc', el), form = $('.kc-panel', el), hint = $('.kc-hint', el);
 
@@ -254,7 +259,7 @@ export function mountProducts(el, { arg = '', owner = false, onOrder, onColours 
   function labels() {
     $('.kc-dims', root).textContent = dimensions(d);
     const pick = {
-      font: isSpecial(d) ? 'Special edition' : FONTS[d.font].label, ink: colourName(d.ink), base: colourName(d.base), shape: SHAPES[d.shape].label,
+      font: isSpecial(d) ? 'Special edition' : '', ink: colourName(d.ink), base: colourName(d.base), shape: SHAPES[d.shape].label,
       size: dimensions(d), thick: `${mm(d.thick)} mm with the letters`, surface: SURFACES[d.surface].label, ring: RINGS[d.ring],
     };
     for (const [k, v] of Object.entries(pick)) $(`[data-pick="${k}"]`, form).textContent = v;
@@ -262,8 +267,17 @@ export function mountProducts(el, { arg = '', owner = false, onOrder, onColours 
       const [w, h] = SHAPES[d.shape].sizes[s.dataset.size];
       s.textContent = d.shape === 'circle' ? `Ø${mm(w)} mm` : `${mm(w)} × ${mm(h)} mm`;
     });
-    $('.kc-johor', form).hidden = !isSpecial(d) || !d.text2.trim();
-    $$('[data-k]', form).forEach((b) => b.setAttribute('aria-pressed', String(d[b.dataset.k] === b.dataset.v)));
+    // With one line of words there is nothing to choose, so the fonts go to that line.
+    const both = hasWords(d, 0) && hasWords(d, 1);
+    if (!both) line = hasWords(d, 1) ? 1 : 0;
+    $('.kc-lines', form).hidden = !both;
+    $$('[data-line]', form).forEach((b) => {
+      const i = Number(b.dataset.line);
+      b.setAttribute('aria-pressed', String(i === line));
+      $('small', b).textContent = FONTS[fontOf(d, i)].label;
+    });
+    const now = (k) => (k === 'font' ? fontOf(d, line) : d[k]);
+    $$('[data-k]', form).forEach((b) => b.setAttribute('aria-pressed', String(now(b.dataset.k) === b.dataset.v)));
   }
 
   function showHint(info) {
@@ -300,6 +314,8 @@ export function mountProducts(el, { arg = '', owner = false, onOrder, onColours 
   // aside and the preview shrinks, keeping both the words and the keychain in sight.
   const typing = (on) => document.documentElement.classList.toggle('kc-typing', on);
   form.addEventListener('focusin', (e) => {
+    // Typing in a line also makes it the one whose font you change.
+    if (/^text2?$/.test(e.target.name || '')) { line = e.target.name === 'text2' ? 1 : 0; labels(); }
     if (!/^text/.test(e.target.name || '') || !matchMedia('(max-width: 760px)').matches) return;
     typing(true);
     setTimeout(() => {
@@ -309,19 +325,20 @@ export function mountProducts(el, { arg = '', owner = false, onOrder, onColours 
   });
   form.addEventListener('focusout', () => setTimeout(() => { if (!/^text/.test(document.activeElement?.name || '')) typing(false); }, 60));
   form.addEventListener('click', async (e) => {
+    const pickLine = e.target.closest('[data-line]');
+    if (pickLine) { line = Number(pickLine.dataset.line); labels(); return; }
     const b = e.target.closest('[data-k]');
     if (b) {
-      const { k, v } = b.dataset;
+      const { v } = b.dataset, k = b.dataset.k === 'font' && line ? 'font2' : b.dataset.k;
       if ((k === 'ink' || k === 'base') && !isOpen(v)) { toast(`${COLOURS[v].label} is locked for now. Pick one of the open colours.`, 'info'); return; }
       if (d[k] === v) return;
-      d[b.dataset.k] = b.dataset.v;
-      changed(b.dataset.k);
+      d[k] = v;
+      changed(k);
       return;
     }
     const act = e.target.closest('[data-kc]')?.dataset.kc;
     if (act === 'order') {
       if (!d.text.trim() && !d.text2.trim()) { toast('Type the words for your keychain first.', 'info'); $('[name=text]', form).focus(); return; }
-      if (!d.text.trim() && !d.text2.trim()) { toast('Type your words first.', 'info'); return; }
       if ([d.text, d.text2].some((t) => t.trim().toLowerCase() === '@yourname')) { toast('Change “@yourname” to your own words, or clear it.', 'info', 5000); return; }
       const shut = [d.ink, d.base].find((k) => !isOpen(k));
       if (shut) { toast(`${COLOURS[shut].label} is locked for now. Pick another colour to order.`, 'info', 5000); return; }
@@ -498,7 +515,7 @@ export function createView(T, stage) {
       fitCamera();
     }
 
-    const wk = [pk, d.font, d.johor, d.text, d.text2].join('|');
+    const wk = [pk, d.font, d.font2, d.text, d.text2].join('|');
     if (wk !== wordsKey) {
       wordsKey = wk;
       const given = [d.text, d.text2].map((t) => t.replace(/\s+/g, ' ').trim());
