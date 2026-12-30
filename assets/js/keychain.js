@@ -2,7 +2,7 @@
 // Shapes, surfaces and letters come from keychain-shape.js; the 3D library
 // (assets/vendor/keychain3d.js) is only downloaded when this page is opened.
 import { $, $$, esc, icon, toast, debounce } from './ui.js';
-import { SHAPES, SURFACES, LETTER_H, makeOutline, buildPlate, textPolys, extrudeLetter, fitLines } from './keychain-shape.js';
+import { SHAPES, SURFACES, LETTER_H, HOOK, makeOutline, buildPlate, textPolys, extrudeLetter, fitLines } from './keychain-shape.js';
 
 // ── What can be chosen ──────────────────────────────────────
 // Filament colours. stock: true = open from the start; the rest start locked.
@@ -112,7 +112,7 @@ export function specRows(d) {
     ['Surface', SURFACES[d.surface].label],
     ['Words colour', colourName(d.ink)],
     ['Base colour', colourName(d.base)],
-    ['Key ring', RINGS[d.ring]],
+    ['Key ring', `${RINGS[d.ring]} (hook ${mm(HOOK.thick)} mm thick, ${mm(HOOK.hole)} mm hole)`],
   ];
 }
 
@@ -204,7 +204,8 @@ function pageHTML(d, owner) {
         ${group('Thickness', 'thick', `<input type="range" name="thick" min="${THICK.min}" max="${THICK.max}" step="${THICK.step}" value="${d.thick}" aria-label="Thickness in millimetres">`)}
         ${group('Surface', 'surface', `<div class="kc-surfaces">${Object.entries(SURFACES).map(([k, s]) =>
           chip('surface', k, `<canvas width="112" height="72" data-thumb="${k}" aria-hidden="true"></canvas><small>${s.label}</small>`, k === d.surface, 'kc-surf')).join('')}</div>`)}
-        ${group('Key ring', 'ring', `<div class="kc-row">${Object.entries(RINGS).map(([k, l]) => chip('ring', k, l, k === d.ring)).join('')}</div>`)}
+        ${group('Key ring', 'ring', `<div class="kc-row">${Object.entries(RINGS).map(([k, l]) => chip('ring', k, l, k === d.ring)).join('')}</div>
+          <p class="muted small">The hook is always ${mm(HOOK.thick)} mm thick with a ${mm(HOOK.hole)} mm hole, whatever thickness you choose.</p>`)}
         <div class="kc-order">
           ${owner ? '' : `<button type="button" class="btn primary big" data-kc="order">${icon('chat')} Order this keychain</button>`}
           <button type="button" class="btn" data-kc="copy">${icon('link')} Copy design link</button>
@@ -530,7 +531,7 @@ export function createView(T, stage) {
       const v = z.clone().multiplyScalar(Math.cos(lean)).addScaledVector(side, Math.sin(lean));
       const n = new T.Vector3().crossVectors(o, v);
       ringMesh.matrixAutoUpdate = false;
-      ringMesh.matrix.makeBasis(o, v, n).setPosition(outline.hole[0] + o.x * 9.6, outline.hole[1] + o.y * 9.6, d.thick * 0.42);
+      ringMesh.matrix.makeBasis(o, v, n).setPosition(outline.hole[0] + o.x * 9.6, outline.hole[1] + o.y * 9.6, HOOK.thick / 2);
       // Centre on the tag, leaning a little towards the ring.
       const cx = o.x * 4, cy = o.y * 4;
       model.position.set(-cx, -cy, -d.thick / 2);

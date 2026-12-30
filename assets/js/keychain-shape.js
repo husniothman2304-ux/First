@@ -1,10 +1,13 @@
 // Keychain geometry. Plain maths, no drawing library: everything here is in
 // millimetres and follows the tags printed on the P2S (60 × 24 mm medium tag,
-// 4.5 mm ring hole, letters standing 0.8 mm above the surface).
+// letters standing 0.8 mm above the surface).
 //
 // A shape is a signed distance function: negative inside, positive outside.
 
-export const HOLE_R = 2.25;
+// The hook is the part the key ring goes through. It is the same on every keychain,
+// whatever its thickness: a split ring has to open as wide as the hook is thick.
+export const HOOK = { thick: 2, hole: 5, wall: 2.5 }; // wall = plastic around the hole
+export const HOLE_R = HOOK.hole / 2;
 export const LETTER_H = 0.8;
 
 export const SHAPES = {
@@ -150,31 +153,41 @@ export function makeOutline({ shape, size, ring }) {
     body = (x, y) => Math.hypot(x, y) - W;
   }
 
-  let hole, plate = body, out;
+  // hook(x, y): negative on the thin hook, positive on the tag itself.
+  const edge = HOLE_R + HOOK.wall, seat = HOLE_R + 1;
+  let hole, plate = body, out, hook;
   if (ring === 'loop') { // a tab that sticks out, so the whole face is free for words
     const up = shape === 'circle';
-    hole = up ? [0, H + 2] : [-W - 2, 0];
+    const off = HOLE_R + 0.5; // the whole hole sits outside the tag, on the thin part
+    hole = up ? [0, H + off] : [-W - off, 0];
     out = up ? [0, 1] : [-1, 0];
-    const R = HOLE_R + 2.3, k = 2.4;
+    const R = edge, k = 2.4;
+    hook = (x, y) => Math.max(-body(x, y), Math.hypot(x - hole[0], y - hole[1]) - R - k);
     plate = (x, y) => {
       const a = body(x, y), b = Math.hypot(x - hole[0], y - hole[1]) - R;
       const h = Math.max(k - Math.abs(a - b), 0) / k;
       return Math.min(a, b) - h * h * k * 0.25;
     };
   } else if (shape === 'rect') {
-    hole = [W - 4.9, H - 4.9]; out = [Math.SQRT1_2, Math.SQRT1_2];
+    hole = [W - edge, H - edge]; out = [Math.SQRT1_2, Math.SQRT1_2];
+    hook = (x, y) => { // the corner, with a rounded inside
+      const u = hole[0] - x, v = hole[1] - y;
+      return Math.hypot(Math.max(u, 0), Math.max(v, 0)) + Math.min(Math.max(u, v), 0) - seat;
+    };
   } else if (shape === 'oval') {
-    hole = [W - 5.6, 0]; out = [1, 0];
+    hole = [W - edge, 0]; out = [1, 0];
+    hook = (x) => hole[0] - x - seat;
   } else {
-    hole = [0, H - 5]; out = [0, 1];
+    hole = [0, H - edge]; out = [0, 1];
+    hook = (x, y) => hole[1] - y - seat;
   }
   const d = (x, y) => Math.max(plate(x, y), HOLE_R - Math.hypot(x - hole[0], y - hole[1]));
-  const pad = ring === 'loop' ? HOLE_R + 4.5 : 0;
+  const pad = ring === 'loop' ? HOLE_R + 0.5 + edge + 0.2 : 0;
   const box = [
     -W - (ring === 'loop' && shape !== 'circle' ? pad : 0), -H,
     W, H + (ring === 'loop' && shape === 'circle' ? pad : 0),
   ];
-  return { W, H, body, plate, d, hole, out, box };
+  return { W, H, body, plate, d, hole, out, hook, box };
 }
 
 // ── Low-poly facets ─────────────────────────────────────────
@@ -268,13 +281,19 @@ function facets(outline, key, P, depth) {
 export function buildPlate(outline, { surface, shape, size, ring, top: P }) {
   const S = SURFACES[surface];
   const depth = reliefDepth(surface, P);
-  const { d, box: [x0, y0, x1, y1] } = outline;
+  const { d, hook, box: [x0, y0, x1, y1] } = outline;
   const pos = [], nor = [];
   const next = new Map(), pointAt = new Map(); // cut edges, chained into loops afterwards
 
   // Height of the finished top, with a small bevel along every edge.
   const bevel = 0.5;
-  const height = (x, y) => P - depth * (1 - S.f(x, y)) + Math.min(0, -d(x, y) - bevel);
+  const STEP = 0.3; // the tag rises from the hook over this distance
+  const withHook = (x, y, z) => {
+    const h = hook(x, y);
+    if (h <= 0) return HOOK.thick;
+    return h < STEP ? Math.min(z, HOOK.thick + ((P - HOOK.thick) * h) / STEP) : z;
+  };
+  const height = (x, y) => withHook(x, y, P - depth * (1 - S.f(x, y))) + Math.min(0, -d(x, y) - bevel);
   const e = 0.06;
   const normalAt = (x, y) => {
     const nx = height(x - e, y) - height(x + e, y), ny = height(x, y - e) - height(x, y + e), nz = 2 * e;
@@ -328,15 +347,16 @@ export function buildPlate(outline, { surface, shape, size, ring, top: P }) {
       const ux = b[0] - a[0], uy = b[1] - a[1], uz = b[2] - a[2], vx = c[0] - a[0], vy = c[1] - a[1], vz = c[2] - a[2];
       let n = [uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx];
       const l = Math.hypot(...n); n = n.map((q) => q / l);
-      const zOf = (x, y) => Math.max(0.6, a[2] - (n[0] * (x - a[0]) + n[1] * (y - a[1])) / n[2]);
+      const zOf = (x, y) => withHook(x, y, Math.max(0.6, a[2] - (n[0] * (x - a[0]) + n[1] * (y - a[1])) / n[2]));
+      const nOf = (x, y) => (hook(x, y) < STEP / 2 ? [0, 0, 1] : n);
       const at = [];
       for (let i = 0; i <= N; i++) { at[i] = []; for (let j = 0; j <= N - i; j++) {
         const x = a[0] + (ux * i + vx * j) / N, y = a[1] + (uy * i + vy * j) / N;
-        at[i][j] = { x, y, z: zOf(x, y), n, d: d(x, y), id: idOf(i, j) };
+        at[i][j] = { x, y, z: zOf(x, y), n: nOf(x, y), d: d(x, y), id: idOf(i, j) };
       } }
       for (let i = 0; i < N; i++) for (let j = 0; j < N - i; j++) {
-        emit(at[i][j], at[i + 1][j], at[i][j + 1], zOf, () => n);
-        if (j < N - i - 1) emit(at[i + 1][j], at[i + 1][j + 1], at[i][j + 1], zOf, () => n);
+        emit(at[i][j], at[i + 1][j], at[i][j + 1], zOf, nOf);
+        if (j < N - i - 1) emit(at[i + 1][j], at[i + 1][j + 1], at[i][j + 1], zOf, nOf);
       }
     });
   } else {
@@ -443,8 +463,8 @@ export function extrudeLetter(T, { outer, holes }, height) {
 
 // Biggest size and best place for one or two lines, clear of the edge and the ring hole.
 export function fitLines(outline, lines) {
-  const { d, W, H, body } = outline;
-  const dist = (x, y) => Math.max(d(x, y), body(x, y)); // never write on the loop tab
+  const { d, W, H, body, hook } = outline;
+  const dist = (x, y) => Math.max(d(x, y), body(x, y), -hook(x, y) - 0.5); // never write on the hook
   const margin = 1.5;
   const free = (cx, cy, w, h) => {
     const nx = 14, ny = 6;

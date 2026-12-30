@@ -6,7 +6,7 @@
 // read back from the link in the message and checked, never from the free text. The payment
 // receipt is a second message with the matching id "receipt-".
 import { $, $$, esc, icon, toast, fmtDate, friendlyError } from './ui.js';
-import { SHAPES, SURFACES, LETTER_H, HOLE_R, makeOutline, reliefDepth } from './keychain-shape.js';
+import { SHAPES, SURFACES, LETTER_H, HOOK, HOLE_R, makeOutline, reliefDepth } from './keychain-shape.js';
 import {
   COLOURS, FONTS, readDesign, designUrl, specRows, stageHTML, orderTotal, rm, dimensions, mm,
   createView, loadEngine, fontOf, fontUrl,
@@ -137,7 +137,8 @@ export function briefText(o, info) {
     `- Outline: ${shape}`,
     `- Base: z 0 to ${n2(P)}, with a small 0.5 bevel on the top edge${d.surface === 'lowpoly' ? ' (not needed for low poly: the facets drop at the edge)' : ''}`,
     `- Ring hole: Ø${n2(HOLE_R * 2)} through, centre x ${n2(out.hole[0])}, y ${n2(out.hole[1])}`,
-    ...(d.ring === 'loop' ? [`- Loop: outside radius ${n2(HOLE_R + 2.3)} around the hole, blended smoothly into the body`] : []),
+    ...(d.ring === 'loop' ? [`- Loop: outside radius ${n2(HOLE_R + HOOK.wall)} around the hole, blended smoothly into the body`] : []),
+    `- Hook: only ${n2(HOOK.thick)} thick (z 0 to ${n2(HOOK.thick)}), flat, no pattern, on ${{ loop: 'the whole loop outside the body', rect: `the corner around the hole (${n2(HOLE_R + 1)} from its centre on the inside)`, oval: `the end past x ${n2(out.hole[0] - HOLE_R - 1)}`, circle: `the top above y ${n2(out.hole[1] - HOLE_R - 1)}` }[d.ring === 'loop' ? 'loop' : d.shape]}. Same on every keychain, so the key ring goes on.`,
     `- Surface: ${SURFACES[d.surface].label}${d.surface === 'smooth' ? ', flat top' : `, pattern goes ${n2(reliefDepth(d.surface, P))} down from the top of the base`}`,
     '- Back: flat, with "by HO" cut 0.4 deep, about 5 high',
     '',
