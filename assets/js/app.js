@@ -7,6 +7,8 @@ import { CAL_EVENTS } from './calendar-data.js';
 import { DEFAULT_PROFILE } from './config.js';
 import { registerSW, pushStatus, enablePush, disablePush, testPush } from './push.js';
 import { mountStrava, stravaReturnToast } from './strava.js';
+import { SOCIALS, socialName, socialHTML } from './social.js';
+import { trackPage, trackClick, mountTraffic } from './traffic.js';
 import { mountProducts, setShop } from './keychain.js';
 import { orderCardHTML, parseOrder, mountOrderSheet, validOrderId, receiptId, orderNo } from './keychain-order.js';
 import { openCheckout, openShopSettings, pendingOrder, cancelPending } from './keychain-checkout.js';
@@ -219,10 +221,12 @@ function renderChrome() {
     <button class="icon-btn" data-act="new" title="Add something" aria-label="Add something">${icon('plus')}</button>
     <a class="icon-btn" href="#/inbox" title="Inbox" aria-label="Inbox${state.unread ? `, ${state.unread} unread` : ''}">
       ${icon('inbox')}${state.unread ? `<span class="badge">${state.unread}</span>` : ''}</a>
+    <a class="icon-btn" href="#/traffic" title="Traffic" aria-label="Traffic: who visits your website">${icon('chart')}</a>
     <button class="icon-btn" data-act="signout" title="Sign out" aria-label="Sign out">${icon('out')}</button>` : '';
 
   $('#footer').innerHTML = `
     <div class="foot-mark" aria-hidden="true" style="--chars:${Math.max(4, String(p.name || "").length)}">${esc(p.name)}</div>
+    ${socialHTML(p)}
     <span>© ${new Date().getFullYear()} ${esc(p.name)}</span>
     ${state.user
       ? `<button class="link-btn" data-act="signout">Sign out</button>`
@@ -235,7 +239,7 @@ function setNav(key) {
   $$('[data-nav]').forEach((a) => a.classList.toggle('active', a.dataset.nav === key));
   // Each menu page tints the paper's edge glow differently (see .bg[data-scene] in the CSS).
   const bg = document.querySelector('.bg');
-  if (bg) bg.dataset.scene = !key ? 'about' : key === 'inbox' ? 'contact' : (key === 'p' ? bg.dataset.scene : key);
+  if (bg) bg.dataset.scene = !key ? 'about' : key === 'inbox' || key === 'traffic' ? 'contact' : (key === 'p' ? bg.dataset.scene : key);
   placeIndicators();
 }
 
@@ -320,12 +324,14 @@ async function route({ keepScroll = false } = {}) {
     location.replace(`#/${OLD_SECTIONS[seg]}`);
     return;
   }
+  if (!keepScroll) trackPage(seg, arg, state.owner);
   try {
     if (!seg) await viewHome(ctx);
     else if (byKey[seg]) await viewSection(ctx, byKey[seg]);
     else if (seg === 'p' && arg) await viewItem(ctx, decodeURIComponent(arg));
     else if (seg === 'products') await viewProducts(ctx, arg);
     else if (seg === 'order') await viewOrder(ctx, arg, arg2);
+    else if (seg === 'traffic') viewTraffic(ctx);
     else if (seg === 'calendar') await viewCalendar(ctx);
     else if (seg === 'contact') await viewContact(ctx, arg);
     else if (seg === 'inbox') await viewInbox(ctx, decodeURIComponent(arg));
@@ -359,6 +365,7 @@ async function viewHome(ctx) {
             <a class="btn" href="#/projects">See my projects</a>
             ${state.owner ? `<button class="btn" data-act="profile">${icon('edit')} Edit profile</button>` : ''}
           </div>
+          ${socialHTML(p) || (state.owner ? `<button class="link-btn" data-act="profile" data-focus="instagram" style="margin-top:14px">${icon('instagram')} Add your Instagram and TikTok</button>` : '')}
         </div>
       </div>
     </section>`;
@@ -697,6 +704,7 @@ async function viewContact(ctx, linkId) {
           <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
           <button class="btn primary big" type="submit">${icon('chat')} Start chat</button>
         </form>
+        ${socialHTML(p, 'center')}
       </section>`);
   }
 
@@ -759,6 +767,20 @@ async function startChat(form) {
 }
 
 // ── Inbox (owner side) ──────────────────────────────────────
+function viewTraffic(ctx) {
+  if (!state.owner) {
+    return render(ctx, `<div class="empty glass">${icon('lock', 'xl')}<h2>This page is private</h2>
+      <p class="muted">Only the owner can see the traffic.</p></div>`);
+  }
+  if (!render(ctx, '<div class="tr"></div>')) return;
+  mountTraffic($('.tr', ctx.view), {
+    getToken: api.getIdToken,
+    stale: ctx.stale,
+    titles: async () => Object.fromEntries((await api.listItems(null, { includeDrafts: true }))
+      .map((i) => [i.id, i.title || plain(i.body || '').slice(0, 40) || `Untitled ${(byType[i.type] || {}).one || 'post'}`])),
+  });
+}
+
 async function viewInbox(ctx, threadId) {
   if (!state.owner) {
     return render(ctx, `<div class="empty glass">${icon('lock', 'xl')}<h2>This page is private</h2>
@@ -772,7 +794,7 @@ async function viewInbox(ctx, threadId) {
     <header class="page-head glass">
       <div><h1>${icon('inbox')} Inbox</h1>
       <p class="muted">Chats with visitors. Open one to reply.</p></div>
-      <div class="row"><button class="btn" data-act="push">${icon('bell')} Notifications</button></div>
+      <div class="row"><a class="btn" href="#/traffic">${icon('chart')} Traffic</a><button class="btn" data-act="push">${icon('bell')} Notifications</button></div>
     </header>
     <section class="block kc-orders"></section>
     <div class="threads"><div class="loading"><div class="spinner"></div></div></div>
@@ -1458,7 +1480,7 @@ function openDumpEditor(item = null, initialFiles = []) {
   });
 }
 
-function openProfileEditor() {
+function openProfileEditor(focus) {
   const p = state.profile;
   openModal({
     title: 'Edit profile',
@@ -1477,6 +1499,8 @@ function openProfileEditor() {
         <label>Name<input name="name" maxlength="80" required value="${esc(p.name)}"></label>
         <label>Tagline<input name="tagline" maxlength="160" value="${esc(p.tagline)}"></label>
         <label>About you <span class="muted">(Markdown)</span><textarea name="bio" rows="6">${esc(p.bio)}</textarea></label>
+        ${SOCIALS.map((x) => `<label>${x.label} <span class="muted">(username or profile link, leave empty to hide)</span>
+          <input name="${x.key}" maxlength="200" placeholder="@yourname" autocapitalize="none" autocorrect="off" spellcheck="false" value="${esc(p[x.key] || '')}"></label>`).join('')}
         <div class="row end">
           <button type="button" class="btn" data-x="cancel">Cancel</button>
           <button type="submit" class="btn primary">Save profile</button>
@@ -1484,6 +1508,7 @@ function openProfileEditor() {
       </form>`,
     onMount(el, close) {
       const form = $('form', el);
+      if (focus && form[focus]) setTimeout(() => form[focus].focus(), 60);
       let file = null;
       form.avatar.addEventListener('change', () => {
         file = form.avatar.files[0] || null;
@@ -1496,9 +1521,14 @@ function openProfileEditor() {
         e.preventDefault();
         const name = form.name.value.trim();
         if (!name) return toast('Please add your name.', 'error');
+        const social = {};
+        for (const x of SOCIALS) {
+          social[x.key] = socialName(x.key, form[x.key].value);
+          if (social[x.key] === null) { form[x.key].focus(); return toast(`That doesn't look like your ${x.label} username. Type it like @yourname.`, 'error'); }
+        }
         await withBusy($('[type=submit]', form), 'Saving…', async () => {
           try {
-            const data = { motto: form.motto.value.trim(), name, tagline: form.tagline.value.trim(), bio: form.bio.value };
+            const data = { motto: form.motto.value.trim(), name, tagline: form.tagline.value.trim(), bio: form.bio.value, ...social };
             if (file) {
               const up = await api.uploadImage(await resizeImage(file, 600));
               data.avatarUrl = up.thumbUrl || up.url; // the small version is plenty for an avatar
@@ -1597,6 +1627,11 @@ async function openPushPanel() {
 }
 
 // ── Global events ───────────────────────────────────────────
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('[data-social]');
+  if (a) trackClick(a.dataset.social, state.owner);
+});
+
 document.addEventListener('click', async (e) => {
   const el = e.target.closest('[data-act]');
   if (!el) return;
@@ -1633,7 +1668,7 @@ document.addEventListener('click', async (e) => {
       case 'view-photo':
         openModal({ title: 'Photo', wide: true, body: `<img class="photo-view" ${imgSrc(el.dataset.full)} alt="Photo">` });
         break;
-      case 'profile': openProfileEditor(); break;
+      case 'profile': openProfileEditor(el.dataset.focus); break;
       case 'edit': {
         const it = await api.getItem(id);
         if (it) openEditor(it.type, it);

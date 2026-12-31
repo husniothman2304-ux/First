@@ -105,6 +105,14 @@ accounts → Generate new private key). Never commit that file. The Web Push key
 are created automatically and stored in Firestore under `push/`, which has no
 rule in `firestore.rules`, so browsers can't read it.
 
+## Social links
+Instagram and TikTok names are set in **Edit profile** (About me). They show on About me, on Contact and at the bottom of every page.
+
+## Traffic (owner only)
+The chart button next to the Inbox opens `#/traffic`: visitors per day, new people, pages opened, where they came from, places, devices and taps on the social links.
+Browsers report to `/api/visit`; `netlify/lib/traffic.mjs` keeps daily totals only, in Firestore under `traffic/{day}` (no rule in `firestore.rules`, so browsers can't read it).
+No names, IP addresses, cookies or visitor IDs are stored. Devices the owner has signed in on are not counted. Add `?utm_source=name` to a link to see it as its own source.
+
 ## Products (keychain designer)
 
 Visitors type their words, pick font, colours, shape, size, thickness, surface and ring style, and turn the
