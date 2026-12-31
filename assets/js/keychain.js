@@ -13,7 +13,7 @@ export const COLOURS = {
   blue: { label: 'Royal blue', hex: '#1c3fc4', stock: true },
   pink: { label: 'Pink', hex: '#f06aa4', stock: true },
   gold: { label: 'Gold', hex: '#d9a021', stock: true },
-  white: { label: 'White', hex: '#f2f2ee' },
+  white: { label: 'White', hex: '#f2f2ee', stock: true },
   grey: { label: 'Grey', hex: '#83888f' },
   green: { label: 'Green', hex: '#2f9a3f' },
   orange: { label: 'Orange', hex: '#f26a1b' },
