@@ -26,7 +26,7 @@ let shop = {};
 export const setShop = (s) => { shop = s || {}; };
 export const isOpen = (k) => { const c = (shop.colours || {})[k]; return typeof c === 'boolean' ? c : !!COLOURS[k].stock; };
 const senOr = (v, fallback) => (Number.isInteger(v) && v >= 0 && v < 100000 ? v : fallback);
-export const shopInfo = () => ({ price: senOr(shop.price, 400), delivery: senOr(shop.delivery, 70), hasQr: shop.hasQr !== false });
+export const shopInfo = () => ({ price: senOr(shop.price, 400), delivery: senOr(shop.delivery, 0), hasQr: shop.hasQr !== false });
 export const orderTotal = (qty) => shopInfo().price * qty + shopInfo().delivery;
 export const rm = (sen) => `RM${(sen / 100).toFixed(2)}`;
 
@@ -176,7 +176,7 @@ function pageHTML(d, owner) {
       </div>
     </header>
     <section class="kc-notice glass" aria-label="Who can order">
-      <strong>For UTM Skudai students only, inside the campus</strong>
+      <strong data-shopprice></strong>
       <p data-shopline></p>
     </section>
     ${owner ? '<section class="kc-notice kc-todo glass" data-noqr hidden><strong>Ordering is closed</strong><p>Add your TNG payment QR to open it.</p><button type="button" class="btn primary sm" data-shop>Shop settings</button></section>' : ''}
@@ -266,7 +266,8 @@ export function mountProducts(el, { arg = '', owner = false, onOrder, onShop, pe
   // Price, delivery, whether ordering is open, and an order they have not finished.
   function shopLabels() {
     const s = shopInfo(), p = owner ? null : pending(), box = $('[data-pending]', el);
-    $('[data-shopline]', el).textContent = `${rm(s.price)} each. I deliver to every college${s.delivery ? ` for ${rm(s.delivery)} per order` : ' for free'}. No pickup.`;
+    $('[data-shopprice]', el).textContent = s.delivery ? `${rm(s.price)} each` : `Now only ${rm(s.price).replace('.00', '')} each, with free delivery`;
+    $('[data-shopline]', el).textContent = `For UTM Skudai students only. I deliver to every college inside the campus${s.delivery ? ` for ${rm(s.delivery)} per order` : ''}. No pickup.`;
     const todo = $('[data-noqr]', el);
     if (todo) todo.hidden = s.hasQr;
     const btn = $('[data-kc=order]', form);
