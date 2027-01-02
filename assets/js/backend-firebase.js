@@ -267,18 +267,18 @@ export function watchThreads(cb) {
     (e) => console.warn(e));
 }
 
-// ── Orders: chat messages whose id starts with "order-" ─────
+// ── Orders: chat messages whose id starts with "order-" (keychains) or "print-" (3D print requests) ─────
 // Their progress is kept on the chat itself, which only the owner may change.
 export async function listOrders(threadId) {
-  const snap = await getDocs(query(collection(db, 'threads', threadId, 'msgs'),
-    where(documentId(), '>=', 'order-'), where(documentId(), '<', 'order.')));
-  return snap.docs.map(conv);
+  const snaps = await Promise.all(['order', 'print'].map((kind) => getDocs(query(collection(db, 'threads', threadId, 'msgs'),
+    where(documentId(), '>=', `${kind}-`), where(documentId(), '<', `${kind}.`)))));
+  return snaps.flatMap((s) => s.docs.map(conv));
 }
 
-// The receipt and the order are saved together or not at all; only then is the owner notified.
+// The order and its receipt (if it has one) are saved together or not at all; only then is the owner notified.
 export async function sendOrder(threadId, { orderId, text, image, receiptId, receiptText, receipt }) {
   const b = writeBatch(db), msg = (id, t, i) => b.set(doc(db, 'threads', threadId, 'msgs', id), { from: 'guest', text: t, image: i, sticker: '', createdAt: serverTimestamp() });
-  msg(receiptId, receiptText, receipt);
+  if (receiptId) msg(receiptId, receiptText, receipt);
   msg(orderId, text, image);
   b.update(doc(db, 'threads', threadId), { lastAt: serverTimestamp(), lastText: preview({ text }), lastFrom: 'guest', unreadOwner: true });
   await b.commit();

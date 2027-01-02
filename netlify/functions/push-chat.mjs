@@ -25,17 +25,20 @@ export default handle(async (req) => {
   });
   if (!fresh) return json(200, { skipped: 'already sent' });
 
-  // Orders from the Products page start with a key (see keychain-order.js). Tapping one opens its order sheet.
+  // Keychain orders start with a key (keychain-order.js), 3D print requests with a printer (print-request.js).
+  // Tapping the notification opens that order or request.
   let order = '';
-  if (String(t.lastText).startsWith('🔑')) {
+  const [, sign, kind, page, title] = [['🔑', 'order', 'order', '🔑 New order from'], ['🖨', 'print', 'request', '🖨️ 3D print request from']]
+    .map((k) => [String(t.lastText).startsWith(k[0]), ...k]).find(([hit]) => hit) || [];
+  if (sign) {
     const last = await db.collection(`threads/${threadId}/msgs`).orderBy('createdAt', 'desc').limit(4).get();
-    order = (last.docs.find((d) => /^order-[A-Z0-9]{5,30}$/.test(d.id)) || {}).id || '';
+    order = (last.docs.find((d) => new RegExp(`^${kind}-[A-Z0-9]{5,30}$`).test(d.id)) || {}).id || '';
   }
 
   const r = await sendToOwner({
-    title: `${order ? '🔑 New order from' : '💬'} ${String(t.name || 'Someone').slice(0, 60)}`,
+    title: `${order ? title : '💬'} ${String(t.name || 'Someone').slice(0, 60)}`,
     body: t.lastText || 'New message',
-    url: order ? `#/order/${threadId}/${order}` : `#/inbox/${threadId}`,
+    url: order ? `#/${page}/${threadId}/${order}` : `#/inbox/${threadId}`,
     tag: order || `chat-${threadId}`,
   });
   return json(200, r);

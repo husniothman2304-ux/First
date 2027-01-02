@@ -178,7 +178,7 @@ export function orderCardHTML(o, thread) {
     </a>`;
 }
 
-const isJpeg = (u) => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u || '');
+export const isJpeg = (u) => /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(u || '');
 
 // ── Owner: the order sheet ──────────────────────────────────
 export async function copyText(text) {

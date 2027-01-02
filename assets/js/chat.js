@@ -46,7 +46,7 @@ function bubbleHTML(m, me, isNew, threadId) {
   const onlySticker = sticker && !img && !text;
   return `
     <div class="chat-row ${mine ? 'mine' : 'theirs'} ${isNew ? 'new' : ''}">
-      <div class="bubble ${onlySticker ? 'bare' : ''} ${img && !text ? 'photo-only' : ''}">${img}${text}${sticker}${me === 'owner' && /^order-\w+$/.test(m.id) ? `<a class="btn sm chat-order" href="#/order/${esc(threadId)}/${esc(m.id)}">${icon('products')} Open order sheet</a>` : ''}</div>
+      <div class="bubble ${onlySticker ? 'bare' : ''} ${img && !text ? 'photo-only' : ''}">${img}${text}${sticker}${me === 'owner' && /^order-\w+$/.test(m.id) ? `<a class="btn sm chat-order" href="#/order/${esc(threadId)}/${esc(m.id)}">${icon('products')} Open order sheet</a>` : ''}${me === 'owner' && /^print-\w+$/.test(m.id) ? `<a class="btn sm chat-order" href="#/request/${esc(threadId)}/${esc(m.id)}">${icon('print')} Open request</a>` : ''}</div>
       <time>${timeLabel(m.createdAt)}</time>
     </div>`;
 }

@@ -7,7 +7,7 @@
 
 const MYT = 8 * 3600e3;
 const MAX_KEYS = 200; // per list and day, so junk requests can't bloat a document
-const PAGES = new Set(['home', 'projects', 'course', 'activities', 'lifestyle', 'products', 'calendar', 'contact']);
+const PAGES = new Set(['home', 'projects', 'course', 'activities', 'lifestyle', 'products', 'print', 'calendar', 'contact']);
 const DEVICES = new Set(['Phone', 'Tablet', 'Computer']);
 const CLICKS = new Set(['instagram', 'tiktok']);
 const BOT = /(?<!cu)bot\b|crawl|spider|slurp|headless|lighthouse|facebookexternalhit/i;

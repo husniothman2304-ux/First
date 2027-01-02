@@ -12,6 +12,8 @@ import { trackPage, trackClick, mountTraffic } from './traffic.js';
 import { mountProducts, setShop } from './keychain.js';
 import { orderCardHTML, parseOrder, mountOrderSheet, validOrderId, receiptId, orderNo } from './keychain-order.js';
 import { openCheckout, openShopSettings, pendingOrder, cancelPending } from './keychain-checkout.js';
+import { mountPrint, slicerSettings } from './print-service.js';
+import { requestCardHTML, parseRequest, mountRequest, validRequestId } from './print-request.js';
 import {
   $, $$, esc, md, plain, safeUrl, imgSrc, hasImg, fsImageId, fmtDate, debounce, store, friendlyError,
   icon, toast, openModal, confirmDialog, resizeImage, isImageFile,
@@ -207,15 +209,16 @@ function renderChrome() {
   $('#brand').innerHTML = `${avatarHTML(p, 'sm')}<span>${esc(p.name)}</span>`;
 
   const links = [
-    { key: '', label: 'About me', icon: 'user' },
+    { key: '', label: 'About me', short: 'About', icon: 'user' },
     ...SECTIONS.map((s) => ({ key: s.key, label: s.label, icon: s.icon })),
     { key: 'products', label: 'Products', icon: 'products' },
+    { key: 'print', label: '3D Print', icon: 'print' },
     { key: 'calendar', label: 'Calendar', icon: 'calendar' },
     { key: 'contact', label: 'Contact', icon: 'mail' },
   ];
   const dot = (l) => (l.key === 'contact' && state.guestUnread ? '<span class="dot-new" aria-label="New reply"></span>' : '');
   $('#nav-links').innerHTML = links.map((l) => `<a href="#/${l.key}" data-nav="${l.key}">${esc(l.label)}${dot(l)}</a>`).join('');
-  $('#tabbar').innerHTML = links.map((l) => `<a href="#/${l.key}" data-nav="${l.key}">${icon(l.icon)}<span>${esc(l.label)}</span>${dot(l)}</a>`).join('');
+  $('#tabbar').innerHTML = links.map((l) => `<a href="#/${l.key}" data-nav="${l.key}">${icon(l.icon)}<span>${esc(l.short || l.label)}</span>${dot(l)}</a>`).join('');
 
   $('#nav-actions').innerHTML = state.owner ? `
     <button class="icon-btn" data-act="new" title="Add something" aria-label="Add something">${icon('plus')}</button>
@@ -315,7 +318,7 @@ async function route({ keepScroll = false } = {}) {
     cleanup: (fn) => { if (token !== routeToken) fn(); else viewCleanups.push(fn); },
   };
 
-  setNav(seg === 'p' ? state.nav : seg === 'order' ? 'inbox' : seg);
+  setNav(seg === 'p' ? state.nav : seg === 'order' || seg === 'request' ? 'inbox' : seg);
   if (!keepScroll) {
     window.scrollTo(0, 0);
     view.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
@@ -330,7 +333,9 @@ async function route({ keepScroll = false } = {}) {
     else if (byKey[seg]) await viewSection(ctx, byKey[seg]);
     else if (seg === 'p' && arg) await viewItem(ctx, decodeURIComponent(arg));
     else if (seg === 'products') await viewProducts(ctx, arg);
+    else if (seg === 'print') await viewPrint(ctx);
     else if (seg === 'order') await viewOrder(ctx, arg, arg2);
+    else if (seg === 'request') await viewRequest(ctx, arg, arg2);
     else if (seg === 'traffic') viewTraffic(ctx);
     else if (seg === 'calendar') await viewCalendar(ctx);
     else if (seg === 'contact') await viewContact(ctx, arg);
@@ -628,6 +633,13 @@ async function viewProducts(ctx, arg) {
   if (!state.owner && !resumedOnce && p && p.step === 'pay') { resumedOnce = true; checkout({ resume: true, done: () => route({ keepScroll: true }) }); }
 }
 
+// 3D Print: customers tick how they want their part printed and ask for a price (print-service.js).
+async function viewPrint(ctx) {
+  setShop(await Promise.race([api.getShop().catch(() => null), sleep(3000).then(() => null)])); // which colours are open
+  if (!render(ctx, '<div class="print-page"></div>')) return;
+  mountPrint($('.print-page', ctx.view), { owner: state.owner, ownerName: state.profile.name, send: (o) => placeOrder(o) });
+}
+
 async function viewContact(ctx, linkId) {
   // Opened from a "continue on another device" link: remember that chat.
   if (validThreadId(linkId)) {
@@ -739,7 +751,7 @@ async function placeOrder({ id: orderId, name, text, image, receiptText, receipt
     startGuestWatch();
   }
   try {
-    await api.sendOrder(id, { orderId, text: text.slice(0, 4000), image, receiptId: receiptId(orderId), receiptText, receipt });
+    await api.sendOrder(id, { orderId, text: text.slice(0, 4000), image, ...(receipt ? { receiptId: receiptId(orderId), receiptText, receipt } : {}) });
   } catch (e) {
     // The connection may have dropped after it was saved. Then it did arrive.
     if (!(await api.getOrder(id, orderId).catch(() => null))) throw e;
@@ -864,7 +876,7 @@ function ordersBox(ctx) {
     await Promise.all(threads.slice(0, 150).map(async (t) => {
       const c = cache.get(t.id);
       if (c && c.lastAt === t.lastAt) return;
-      try { cache.set(t.id, { lastAt: t.lastAt, list: (await api.listOrders(t.id)).filter((m) => validOrderId(m.id)).map(parseOrder) }); }
+      try { cache.set(t.id, { lastAt: t.lastAt, list: (await api.listOrders(t.id)).filter((m) => validOrderId(m.id) || validRequestId(m.id)).map((m) => (validOrderId(m.id) ? parseOrder(m) : { ...parseRequest(m), print: true })) }); }
       catch (e) { console.warn('Could not load orders', e); }
     }));
     const box = $('.kc-orders', ctx.view);
@@ -872,9 +884,11 @@ function ordersBox(ctx) {
     const all = threads.flatMap((t) => ((cache.get(t.id) || {}).list || []).map((o) => ({ o, t })));
     const closed = ({ o, t }) => ['done', 'cancelled'].includes((t.orders || {})[o.id]);
     all.sort((a, b) => closed(a) - closed(b) || b.o.createdAt - a.o.createdAt);
-    box.innerHTML = all.length ? `
-      <div class="block-head"><h2>${icon('products')} Orders</h2></div>
-      <div class="kc-orderlist">${all.map(({ o, t }) => orderCardHTML(o, t)).join('')}</div>` : '';
+    const list = (head, mark, rows, card) => (rows.length ? `
+      <div class="block-head"><h2>${icon(mark)} ${head}</h2></div>
+      <div class="kc-orderlist">${rows.map(({ o, t }) => card(o, t)).join('')}</div>` : '');
+    box.innerHTML = list('3D print requests', 'print', all.filter(({ o }) => o.print), requestCardHTML)
+      + list('Orders', 'products', all.filter(({ o }) => !o.print), orderCardHTML);
   };
 }
 
@@ -892,6 +906,20 @@ async function viewOrder(ctx, threadId, msgId) {
   ctx.cleanup(mountOrderSheet($('.order-page', ctx.view), {
     message, receipt, thread, tell: (text) => api.sendChat(threadId, { from: 'owner', text }), setStatus: (s) => api.setOrderStatus(threadId, msgId, s),
   }));
+}
+
+async function viewRequest(ctx, threadId, msgId) {
+  if (!state.owner) {
+    return render(ctx, `<div class="empty glass">${icon('lock', 'xl')}<h2>This page is private</h2>
+      <p class="muted">Only the owner can see requests.</p></div>`);
+  }
+  const ok = validThreadId(threadId) && validRequestId(msgId);
+  const [thread, message] = ok ? await Promise.all([api.getThread(threadId), api.getOrder(threadId, msgId)]) : [];
+  if (!thread || !message) return viewNotFound(ctx);
+  if (!render(ctx, '<div class="request-page"></div>')) return;
+  mountRequest($('.request-page', ctx.view), {
+    message, thread, slicer: slicerSettings, tell: (text) => api.sendChat(threadId, { from: 'owner', text }), setStatus: (s) => api.setOrderStatus(threadId, msgId, s),
+  });
 }
 
 async function viewInboxChat(ctx, threadId) {
@@ -1565,6 +1593,7 @@ async function deleteItemFlow(id) {
 const PUSH_WHAT = `
   <ul class="push-list">
     <li>🔑 New keychain orders, once the receipt is sent</li>
+    <li>🖨️ New 3D print requests</li>
     <li>💬 New chat messages from visitors</li>
     <li>📝 8 AM: tests today and tomorrow, and your own events</li>
     <li>⏰ 2 hours before each test</li>

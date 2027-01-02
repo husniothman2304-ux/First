@@ -113,6 +113,15 @@ The chart button next to the Inbox opens `#/traffic`: visitors per day, new peop
 Browsers report to `/api/visit`; `netlify/lib/traffic.mjs` keeps daily totals only, in Firestore under `traffic/{day}` (no rule in `firestore.rules`, so browsers can't read it).
 No names, IP addresses, cookies or visitor IDs are stored. Devices the owner has signed in on are not counted. Add `?utm_source=name` to a link to see it as its own source.
 
+## 3D Print (printing service)
+
+`#/print` is where a customer ticks how they want their part printed: what it is for, strength (infill and walls), smoothness (layer height), material, colour and their model. They can download it as a PDF, or send it to you.
+
+- **Change the options or wording:** the "EDIT ME" lists at the top of `assets/js/print-service.js`. Colours come from Shop settings on the Products page.
+- **Requests** arrive in your Inbox as `PR-…` with a phone notification. Open one to see the slicer settings, then fill in the price and send it in the chat, or open it in WhatsApp.
+- **Files:** customers paste a link (Google Drive and so on). The site itself stores one small picture, not STL files.
+- **Pictures:** made by `tools/print-guide-pictures.py` in Blender, drawn line by line at the real sizes.
+
 ## Products (keychain designer)
 
 Visitors type their words, pick font, colours, shape, size, thickness, surface and ring style, and turn the

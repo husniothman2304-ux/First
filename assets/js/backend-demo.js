@@ -229,9 +229,9 @@ export function watchThreads(cb) {
   return listen(() => cb(Object.values(threads()).map(meta).sort((a, b) => b.lastAt - a.lastAt)));
 }
 
-export async function listOrders(id) { return clone(((threads()[id] || {}).msgs || []).filter((m) => m.id.startsWith('order-'))); }
+export async function listOrders(id) { return clone(((threads()[id] || {}).msgs || []).filter((m) => /^(order|print)-/.test(m.id))); }
 export async function sendOrder(id, { orderId, text, image, receiptId, receiptText, receipt }) {
-  await sendChat(id, { from: 'guest', text: receiptText, image: receipt, msgId: receiptId });
+  if (receiptId) await sendChat(id, { from: 'guest', text: receiptText, image: receipt, msgId: receiptId });
   await sendChat(id, { from: 'guest', text, image, msgId: orderId });
 }
 export async function getOrder(id, msgId) { return clone(((threads()[id] || {}).msgs || []).find((m) => m.id === msgId) || null); }

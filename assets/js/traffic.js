@@ -31,7 +31,7 @@ function source() {
   return 'Direct';
 }
 
-const COUNTED = new Set(['projects', 'course', 'activities', 'lifestyle', 'products', 'calendar', 'contact']);
+const COUNTED = new Set(['projects', 'course', 'activities', 'lifestyle', 'products', 'print', 'calendar', 'contact']);
 let last = null;
 // Devices the owner has signed in on are never counted, even after signing out.
 const mine = (owner) => { if (owner) store.set('owner-device', '1'); return owner || store.get('owner-device') === '1'; };
@@ -56,7 +56,7 @@ export const trackClick = (name, owner) => { if (!mine(owner)) send({ click: nam
 const shift = (day, n) => new Date(Date.parse(`${day}T00:00:00Z`) + n * 864e5).toISOString().slice(0, 10);
 const nice = (day, o) => new Date(`${day}T00:00:00Z`).toLocaleDateString('en-GB', { timeZone: 'UTC', ...o });
 const n0 = (n) => Number(n || 0).toLocaleString('en-US');
-const PAGE_NAMES = { home: 'About me (home)', projects: 'Projects', course: 'Course', activities: 'Activities', lifestyle: 'Lifestyle', products: 'Products', calendar: 'Calendar', contact: 'Contact' };
+const PAGE_NAMES = { home: 'About me (home)', projects: 'Projects', course: 'Course', activities: 'Activities', lifestyle: 'Lifestyle', products: 'Products', print: '3D Print', calendar: 'Calendar', contact: 'Contact' };
 const CLICK_NAMES = { instagram: 'Instagram', tiktok: 'TikTok' };
 
 const sum = (list, k) => list.reduce((a, d) => a + (d[k] || 0), 0);

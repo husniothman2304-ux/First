@@ -90,6 +90,7 @@ const PATHS = {
   lifestyle: '<path d="M4 9h13v5a6 6 0 0 1-6 6h-1a6 6 0 0 1-6-6V9z"/><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3.5c-.6.8-.6 1.7 0 2.5M12 3.5c-.6.8-.6 1.7 0 2.5"/>',
   course: '<path d="M2 9l10-5 10 5-10 5-10-5z"/><path d="M6 11v5c0 1.5 2.7 3 6 3s6-1.5 6-3v-5"/><path d="M22 9v6"/>',
   products: '<circle cx="6.5" cy="6.5" r="3.5"/><path d="M9 9l2.2 2.2"/><path d="M12.6 8.8 21 14.2a1.6 1.6 0 0 1 .5 2.2l-2.6 4a1.6 1.6 0 0 1-2.2.5l-8.4-5.4a1.6 1.6 0 0 1-.5-2.2l2.6-4a1.6 1.6 0 0 1 2.2-.5z"/><path d="M13.2 14.2l3.6 2.3"/>',
+  print: '<path d="M9 2.5h6v2.8l-3 2.7-3-2.7z"/><path d="M12 11l6.5 3v4.7L12 22l-6.5-3.3V14z"/><path d="M5.5 14l6.5 3.2 6.5-3.2M12 17.2V22"/>',
   projects: '<rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/>',
   notes: '<path d="M6 3h9l4 4v13a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 17h5"/>',
   blog: '<path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
