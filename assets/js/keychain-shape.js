@@ -6,7 +6,7 @@
 
 // The hook is the part the key ring goes through. It is the same on every keychain,
 // whatever its thickness: a split ring has to open as wide as the hook is thick.
-export const HOOK = { thick: 2, hole: 5, wall: 2.5 }; // wall = plastic around the hole
+export const HOOK = { thick: 1.6, hole: 5, wall: 2.5 }; // wall = plastic around the hole
 export const HOLE_R = HOOK.hole / 2;
 export const LETTER_H = 0.8;
 
